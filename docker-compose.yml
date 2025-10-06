@@ -1,0 +1,122 @@
+services:
+  movie-data-service:
+    container_name: movie-data-service
+    depends_on:
+      postgresdb:
+        condition: service_healthy  # Wait for health check
+    build:
+      context: ./movie-data-service
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DATABASE_URL=jdbc:postgresql://postgresdb:5432/movieapp_db
+      - DATABASE_USERNAME=test
+      - DATABASE_PASSWORD=test
+    networks:
+      - movieapp-network
+      - observability
+    restart: unless-stopped
+
+  tmdb-integration-service:
+    container_name: tmdb-integration-service
+    build:
+      context: ./tmdb-integration-service
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - TMDB_API_KEY=93565fa47b513abca7d3e6a0f701bc3b
+    networks:
+      - movieapp-network
+      - observability
+
+  movie-ui-service:
+    container_name: movie-ui-service
+    build:
+      context: ./movie-ui-service
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - movie-data-service
+
+  movie-ui-dev:
+    container_name: movie-ui-dev
+    build:
+      context: ./movie-ui-service
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:80"
+    depends_on:
+      - movie-data-service
+
+  postgresdb:
+    image: postgres:latest
+    container_name: movieapp-postgresdb-1
+    environment:
+      POSTGRES_DB: movieapp_db
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - movieapp-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test -d movieapp_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "5051:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - postgresdb
+    networks:
+      - movieapp-network
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - observability
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3001:3000"   # 3001 cause I'm using local frontend on 3000
+    depends_on:
+      - prometheus
+    networks:
+      - observability
+
+  jaeger:
+    image: jaegertracing/all-in-one
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+    networks:
+      - observability
+
+networks:
+  movieapp-network:
+    driver: bridge
+  observability:
+    driver: bridge
+volumes:
+  postgres_data:

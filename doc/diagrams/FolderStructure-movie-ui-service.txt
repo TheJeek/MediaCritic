@@ -1,0 +1,206 @@
+movie-ui-service
+|   .dockerignore
+|   .env.development
+|   .env.production
+|   .gitignore
+|   biome.json
+|   components.json
+|   Dockerfile
+|   Dockerfile.dev
+|   eslint.config.js
+|   index.html
+|   nginx.conf
+|   package-lock.json
+|   package.json
+|   pnpm-lock.yaml
+|   pom.xml
+|   README.md
+|   structure.txt
+|   tsconfig.app.json
+|   tsconfig.json
+|   tsconfig.node.json
+|   typedoc.json
+|   vite.config.ts
++---public
+|       movie.svg
+|       vite.svg
+|
+\---src
+    |   App.js
+    |   App.tsx
+    |   index.css
+    |   main.js
+    |   main.tsx
+    |   vite-env.d.ts
+    |
+    +---assets
+    |       react.svg
+    |
+    +---components
+    |   |   ThemeProvider.tsx
+    |   |   ThemeToggle.tsx
+    |   |
+    |   +---auth
+    |   |   +---LoginForm
+    |   |   |       LoginForm.tsx
+    |   |   |
+    |   |   \---RegisterForm
+    |   |           RegisterForm.tsx
+    |   |
+    |   +---GenreCard
+    |   |       GenreCard.tsx
+    |   |
+    |   +---landing
+    |   |       ActionCards.tsx
+    |   |       FeaturedContent.tsx
+    |   |       HeroSection.tsx
+    |   |       index.ts
+    |   |
+    |   +---media
+    |   |   +---CollectionCard
+    |   |   |       CollectionCard.tsx
+    |   |   |
+    |   |   +---CompanyCard
+    |   |   |       CompanyCard.tsx
+    |   |   |
+    |   |   +---KeywordCard
+    |   |   |       KeywordCard.tsx
+    |   |   |
+    |   |   +---MovieCard
+    |   |   |       MovieCard.tsx
+    |   |   |
+    |   |   \---TvShowCard
+    |   |           TvShowCard.tsx
+    |   |
+    |   +---MovieSearchBar
+    |   |       MovieSearchBar.tsx
+    |   |
+    |   +---navigation
+    |   |   +---BackButton
+    |   |   |       BackButton.tsx
+    |   |   |
+    |   |   \---UserDropdown
+    |   |           UserDropdown.tsx
+    |   |
+    |   +---PersonCard
+    |   |       PersonCard.tsx
+    |   |
+    |   +---review
+    |   |   +---EditReviewForm
+    |   |   |       EditReviewForm.tsx
+    |   |   |
+    |   |   +---ReviewForm
+    |   |   |       ReviewForm.tsx
+    |   |   |
+    |   |   \---ReviewList
+    |   |           ReviewList.tsx
+    |   |
+    |   +---ui
+    |   |       ActionButtons.tsx
+    |   |       alert.tsx
+    |   |       badge.tsx
+    |   |       button.tsx
+    |   |       DetailPageSkeleton.tsx
+    |   |       dropdown-menu.tsx
+    |   |       ErrorBoundary.tsx
+    |   |       ErrorDisplay.tsx
+    |   |       index.ts
+    |   |       input.tsx
+    |   |       label.tsx
+    |   |       LoadingSpinner.tsx
+    |   |       MediaCardSkeleton.tsx
+    |   |       MediaGrid.tsx
+    |   |       PageContainer.tsx
+    |   |       select.tsx
+    |   |       skeleton.tsx
+    |   |       sonner.tsx
+    |   |       textarea.tsx
+    |   |       UserProfileSkeleton.tsx
+    |   |
+    |   \---UserStories
+    |           UserStoryTracker.tsx
+    |
+    +---context
+    |       AuthContext.tsx
+    |
+    +---hooks
+    |       useAsyncOperation.ts
+    |       useFavorites.ts
+    |       useMovie.ts
+    |       useMovieDetails.ts
+    |       useOptimisticActions.ts
+    |       useSearch.ts
+    |       useTvShow.ts
+    |       useTvShowDetails.ts
+    |       useTvShowFavorites.ts
+    |
+    +---lib
+    |       utils.ts
+    |
+    +---pages
+    |   +---GenrePage
+    |   |       GenrePage.tsx
+    |   |
+    |   +---HomePage
+    |   |       HomePage.tsx
+    |   |
+    |   +---LandingPage
+    |   |       index.ts
+    |   |       LandingPage.tsx
+    |   |
+    |   +---LoginPage
+    |   |       LoginPage.tsx
+    |   |
+    |   +---MovieDetailPage
+    |   |       MovieDetailPage.tsx
+    |   |
+    |   +---NowPlayingPage
+    |   |       NowPlayingPage.tsx
+    |   |
+    |   +---PersonDetailPage
+    |   |       PersonDetailPage.tsx
+    |   |
+    |   +---PopularPage
+    |   |       PopularPage.tsx
+    |   |
+    |   +---TopRatedPage
+    |   |       TopRatedPage.tsx
+    |   |
+    |   +---TvShowDetailPage
+    |   |       TvShowDetailPage.tsx
+    |   |
+    |   +---UnifiedSearchPage
+    |   |       UnifiedSearchPage.tsx
+    |   |
+    |   +---UpcomingPage
+    |   |       UpcomingPage.tsx
+    |   |
+    |   \---UserProfilePage
+    |           UserProfilePage.tsx
+    |
+    +---services
+    |       api.config.ts
+    |       AuthService.ts
+    |       MovieService.ts
+    |       PersonService.ts
+    |       SearchService.ts
+    |       TvShowService.ts
+    |       UserService.ts
+    |
+    +---types
+    |       api.types.ts
+    |       genre.types.ts
+    |       index.ts
+    |       movie.types.ts
+    |       person.types.ts
+    |       review.types.ts
+    |       search.types.ts
+    |       tmdb.types.ts
+    |       tvshow.types.ts
+    |       user.types.ts
+    |
+    \---utils
+            cache.ts
+            formatters.ts
+            index.ts
+            validation.ts

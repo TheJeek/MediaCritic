@@ -1,0 +1,99 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# IntelliJ IDEA specific files
+.idea/
+
+# Build directories
+/target/
+/out/
+
+/node_modules/
+/frontend/node_modules/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Maven specific files
+*.jar
+*.war
+*.ear
+*.class
+
+# IntelliJ's Maven configuration folder
+/.idea/misc.xml
+
+# Spring Boot specific
+spring-boot-devtools/
+*.swp
+logs
+
+# Build artifacts
+*.tar.gz
+*.tgz
+
+# PostgreSQL data
+/pgdata/
+
+# These are some examples of commonly ignored file patterns.
+# You should customize this list as applicable to your project.
+# Learn more about .gitignore:
+#     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
+
+# Node artifact files
+node_modules/
+dist/
+
+# Compiled Python bytecode
+*.py[cod]
+
+# Unit test reports
+TEST*.xml
+
+# Applications
+*.app
+*.exe
+
+# Large media files
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
+
+*.gz

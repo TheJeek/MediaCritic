@@ -1,0 +1,26 @@
+{
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "out": "docs",
+  "name": "MovieHub Frontend Documentation",
+  "includeVersion": true,
+  "excludePrivate": false,
+  "excludeProtected": false,
+  "excludeExternals": true,
+  "readme": "README.md",
+  "theme": "default",
+  "hideGenerator": false,
+  "categorizeByGroup": true,
+  "sort": ["source-order"],
+  "kindSortOrder": ["Class", "Constructor", "Property", "Method", "Function"],
+  "navigation": {
+    "includeCategories": true,
+    "includeGroups": true
+  },
+  "treatWarningsAsErrors": false,
+  "validation": {
+    "notExported": false,
+    "invalidLink": false,
+    "notDocumented": false
+  }
+}

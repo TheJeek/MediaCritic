@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"de.hsaalen.movieapp"},{"l":"de.hsaalen.movieapp.controller"},{"l":"de.hsaalen.movieapp.service"}];updateSearchResults();

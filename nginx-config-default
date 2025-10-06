@@ -1,0 +1,102 @@
+# nginx config location => /etc/nginx/sites-available/default
+# BWCloud is crashing with too many deployed containers (probably out of RAM so the observability routes are redundant)
+server {
+        listen 80;
+        server_name 193.197.231.233;
+
+        location /api/ {
+                proxy_pass http://localhost:8080;
+                proxy_http_version 1.1;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection 'upgrade';
+                proxy_set_header Host $host;
+                proxy_cache_bypass $http_upgrade;
+        }
+        location /api/tmdb/ {
+                proxy_pass http://localhost:8001;
+                proxy_http_version 1.1;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection 'upgrade';
+                proxy_set_header Host $host;
+                proxy_cache_bypass $http_upgrade;
+        }
+
+        location /prometheus/ {
+                proxy_pass http://localhost:9090/;
+                proxy_http_version 1.1;
+
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+
+                sub_filter 'href="/' 'href="/prometheus/';
+                sub_filter 'src="' 'src="/prometheus/';
+                sub_filter_once off;
+
+                proxy_redirect / /prometheus/;
+        }
+
+
+        location /grafana/ {
+                proxy_pass http://localhost:3001/;
+                proxy_http_version 1.1;
+        }
+
+
+        location /jaeger/ {
+                proxy_pass http://localhost:16686/;
+                proxy_http_version 1.1;
+        }
+
+        # (Has some issues with nginx proxy)
+        location /api/swagger-ui/ {
+                proxy_pass http://localhost:8080/swagger-ui/;
+                proxy_http_version 1.1;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # (Has some issues with nginx proxy)
+        location /api/v3/api-docs/ {
+               proxy_pass http://localhost:8080/v3/api-docs/;
+               proxy_http_version 1.1;
+               proxy_set_header Host $host;
+               proxy_set_header X-Real-IP $remote_addr;
+               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+               proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # (Has some issues with nginx proxy)
+        location /tmdb/swagger-ui/ {
+               proxy_pass http://localhost:8001/swagger-ui/;
+               proxy_http_version 1.1;
+               proxy_set_header Host $host;
+               proxy_set_header X-Real-IP $remote_addr;
+               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+               proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # (Has some issues with nginx proxy)
+        location /tmdb/v3/api-docs/ {
+               proxy_pass http://localhost:8001/v3/api-docs/;
+               proxy_http_version 1.1;
+               proxy_set_header Host $host;
+               proxy_set_header X-Real-IP $remote_addr;
+               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+               proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location / {
+               proxy_pass http://localhost:3000;
+               proxy_http_version 1.1;
+               proxy_set_header Upgrade $http_upgrade;
+               proxy_set_header Connection 'upgrade';
+               proxy_set_header Host $host;
+               proxy_cache_bypass $http_upgrade;
+
+               add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0";
+       }
+}

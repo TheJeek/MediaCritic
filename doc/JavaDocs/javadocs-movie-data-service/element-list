@@ -1,0 +1,8 @@
+de.hsaalen.movieapp
+de.hsaalen.movieapp.config
+de.hsaalen.movieapp.controller
+de.hsaalen.movieapp.dto
+de.hsaalen.movieapp.model
+de.hsaalen.movieapp.repository
+de.hsaalen.movieapp.security
+de.hsaalen.movieapp.service
