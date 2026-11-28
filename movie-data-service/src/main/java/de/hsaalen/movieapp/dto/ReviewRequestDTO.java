@@ -20,9 +20,9 @@ public class ReviewRequestDTO {
     // @NotBlank // Example validation
     private String username; // Assuming frontend sends username
 
-    // @NotNull    // Example validation
-    // @Min(1)     // Example validation
-    // @Max(5)     // Example validation (or 10, depending on your scale)
+    // @NotNull // Example validation
+    // @Min(1) // Example validation
+    // @Max(5) // Example validation (or 10, depending on your scale)
     private Integer rating;
 
     // @NotBlank // Example validation
@@ -31,7 +31,7 @@ public class ReviewRequestDTO {
     /**
      * Instantiates a new Review request dto.
      */
-// Default constructor (needed for JSON deserialization)
+    // Default constructor (needed for JSON deserialization)
     public ReviewRequestDTO() {
     }
 
@@ -42,7 +42,7 @@ public class ReviewRequestDTO {
      * @param rating   the rating
      * @param comment  the comment
      */
-// Constructor with all fields (optional, but can be useful)
+    // Constructor with all fields (optional, but can be useful)
     public ReviewRequestDTO(String username, Integer rating, String comment) {
         this.username = username;
         this.rating = rating;
@@ -54,7 +54,7 @@ public class ReviewRequestDTO {
      *
      * @return the username
      */
-// Getters and Setters
+    // Getters and Setters
     public String getUsername() {
         return username;
     }
@@ -103,4 +103,4 @@ public class ReviewRequestDTO {
     public void setComment(String comment) {
         this.comment = comment;
     }
-} 
+}

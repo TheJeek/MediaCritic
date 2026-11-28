@@ -2,7 +2,7 @@ package de.hsaalen.movieapp.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 /**
  * The App config.
@@ -11,12 +11,13 @@ import org.springframework.web.client.RestTemplate;
 public class AppConfig {
 
     /**
-     * Rest template
-     *
-     * @return the rest template
+     * WebClient bean
+     * 
+     * @return the web client
      */
     @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
+    public WebClient webClient() {
+        return WebClient.builder()
+                .build();
     }
-} 
+}

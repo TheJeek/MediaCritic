@@ -25,7 +25,8 @@ public class MovieWithTmdbReviewsDTO {
      * @param tmdbPage       the tmdb page
      * @param tmdbTotalPages the tmdb total pages
      */
-    public MovieWithTmdbReviewsDTO(MovieResponseDTO movie, List<TmdbReviewDTO> tmdbReviews, int tmdbPage, int tmdbTotalPages) {
+    public MovieWithTmdbReviewsDTO(MovieResponseDTO movie, List<TmdbReviewDTO> tmdbReviews, int tmdbPage,
+            int tmdbTotalPages) {
         this.movie = movie;
         this.tmdbReviews = tmdbReviews;
         this.tmdbPage = tmdbPage;

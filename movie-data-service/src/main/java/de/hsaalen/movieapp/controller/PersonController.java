@@ -16,7 +16,6 @@ import de.hsaalen.movieapp.service.PersonService;
 import de.hsaalen.movieapp.service.TvShowService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +43,6 @@ public class PersonController {
      * @param movieService  the movie service
      * @param tvShowService the tv show service
      */
-    @Autowired
     public PersonController(PersonService personService, MovieService movieService, TvShowService tvShowService) {
         this.personService = personService;
         this.movieService = movieService;
@@ -61,8 +59,7 @@ public class PersonController {
     @GetMapping("/search")
     public ResponseEntity<List<PersonDTO>> searchPerson(
             @RequestParam String query,
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             if (query == null || query.trim().isEmpty()) {
                 logger.warn("Empty search query provided");

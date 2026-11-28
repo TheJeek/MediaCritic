@@ -82,7 +82,6 @@ public class Movie {
     @JsonManagedReference
     private List<MovieReview> reviews = new ArrayList<>();
 
-
     /**
      * Constructs a new Movie with the specified details.
      *
@@ -97,7 +96,8 @@ public class Movie {
      * @param voteCount   the vote count
      * @param createdAt   the created at
      */
-    public Movie(Long tmdbId, String title, String overview, Double popularity, List<Genre> genres, String posterPath, String releaseDate, Double voteAverage, Integer voteCount, LocalDateTime createdAt) {
+    public Movie(Long tmdbId, String title, String overview, Double popularity, List<Genre> genres, String posterPath,
+            String releaseDate, Double voteAverage, Integer voteCount, LocalDateTime createdAt) {
         this.tmdbId = tmdbId;
         this.title = title;
         this.overview = overview;

@@ -7,9 +7,10 @@
 
 package de.hsaalen.movieapp;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.hibernate6.Hibernate6Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -53,7 +54,8 @@ public class MovieAppApplication {
     }
 
     /**
-     * Creates the primary ObjectMapper bean for JSON serialization and deserialization.
+     * Creates the primary ObjectMapper bean for JSON serialization and
+     * deserialization.
      * Configures proper handling of Java 8 date/time types.
      *
      * @return A configured ObjectMapper instance
@@ -63,7 +65,13 @@ public class MovieAppApplication {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
-        mapper.registerModule(new Hibernate6Module());
+
+        // Handle JPA entity serialization properly
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
+
+        // Disable serialization of null values
+        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return mapper;
     }

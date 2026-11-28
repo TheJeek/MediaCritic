@@ -43,14 +43,15 @@ public class CustomReviewDTO {
      * @return the custom review dto
      */
     public static CustomReviewDTO fromEntity(de.hsaalen.movieapp.model.MovieReview review) {
-        if (review == null) return null;
+        if (review == null)
+            return null;
         return new CustomReviewDTO(
                 review.getId(),
                 review.getComment(),
                 review.getRating(),
-                review.getUser() != null ? review.getUser().getUsername() : "Unknown User", // Defensively handle null user
-                review.getCreatedAt()
-        );
+                review.getUser() != null ? review.getUser().getUsername() : "Unknown User", // Defensively handle null
+                                                                                            // user
+                review.getCreatedAt());
     }
 
     /**
@@ -60,14 +61,15 @@ public class CustomReviewDTO {
      * @return the custom review dto
      */
     public static CustomReviewDTO fromEntity(de.hsaalen.movieapp.model.TvShowReview review) {
-        if (review == null) return null;
+        if (review == null)
+            return null;
         return new CustomReviewDTO(
                 review.getId(),
                 review.getComment(),
                 review.getRating(),
-                review.getUser() != null ? review.getUser().getUsername() : "Unknown User", // Defensively handle null user
-                review.getCreatedAt()
-        );
+                review.getUser() != null ? review.getUser().getUsername() : "Unknown User", // Defensively handle null
+                                                                                            // user
+                review.getCreatedAt());
     }
 
     /**
@@ -75,7 +77,7 @@ public class CustomReviewDTO {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -160,4 +162,4 @@ public class CustomReviewDTO {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-} 
+}

@@ -8,7 +8,6 @@ package de.hsaalen.movieapp.controller;
 
 import de.hsaalen.movieapp.dto.UserProfileDTO;
 import de.hsaalen.movieapp.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,7 +31,6 @@ public class UserController {
      *
      * @param userService The service to handle user authentication
      */
-    @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
     }
@@ -89,7 +87,8 @@ public class UserController {
     public ResponseEntity<Boolean> checkIfMovieIsInWatchedList(
             @PathVariable Long movieId,
             @PathVariable String userName) {
-        //Once a Movie Detail page is loaded you need to know if the movie is on the users watchlist
+        // Once a Movie Detail page is loaded you need to know if the movie is on the
+        // users watchlist
         return ResponseEntity.ok(this.userService.checkIfMovieIsInWatchedList(userName, movieId));
     }
 
@@ -104,7 +103,8 @@ public class UserController {
     public ResponseEntity<Boolean> checkIfMovieIsInFavoriteList(
             @PathVariable Long movieId,
             @PathVariable String userName) {
-        //Once a Movie Detail page is loaded you need to know if the movie is on the users favorite list
+        // Once a Movie Detail page is loaded you need to know if the movie is on the
+        // users favorite list
         return ResponseEntity.ok(this.userService.checkIfMovieIsInFavoriteList(userName, movieId));
     }
 
@@ -119,7 +119,8 @@ public class UserController {
     public ResponseEntity<Boolean> checkIfTvShowIsInWatchedList(
             @PathVariable Long tvShowId,
             @PathVariable String userName) {
-        //Once a Tv Show Detail page is loaded you need to know if the Tv Show is on the users watchlist
+        // Once a Tv Show Detail page is loaded you need to know if the Tv Show is on
+        // the users watchlist
         return ResponseEntity.ok(this.userService.checkIfTvShowIsInWatchedList(userName, tvShowId));
     }
 
@@ -134,7 +135,8 @@ public class UserController {
     public ResponseEntity<Boolean> checkIfTvShowIsInFavoriteList(
             @PathVariable Long tvShowId,
             @PathVariable String userName) {
-        //Once a Tv Show Detail page is loaded you need to know if the Tv Show is on the users favorite list
+        // Once a Tv Show Detail page is loaded you need to know if the Tv Show is on
+        // the users favorite list
         return ResponseEntity.ok(this.userService.checkIfTvShowIsInFavoriteList(userName, tvShowId));
     }
 
@@ -148,8 +150,7 @@ public class UserController {
     @PostMapping("/watched/{userName}/movie/{movieId}")
     public ResponseEntity<Boolean> addMovieToWatchedList(
             @PathVariable Long movieId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.addMovieToWatchedList(userName, movieId));
     }
 
@@ -163,8 +164,7 @@ public class UserController {
     @PostMapping("/favorite/{userName}/movie/{movieId}")
     public ResponseEntity<Boolean> addMovieToFavoriteList(
             @PathVariable Long movieId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.addMovieToFavoriteList(userName, movieId));
     }
 
@@ -178,8 +178,7 @@ public class UserController {
     @DeleteMapping("/favorite/{userName}/movie/{movieId}")
     public ResponseEntity<Boolean> removeMovieFromUserFavoriteList(
             @PathVariable Long movieId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.removeMovieFromFavoriteList(userName, movieId));
     }
 
@@ -193,8 +192,7 @@ public class UserController {
     @DeleteMapping("/watched/{userName}/movie/{movieId}")
     public ResponseEntity<Boolean> removeMovieFromUserWatchedList(
             @PathVariable Long movieId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.removeMovieFromWatchedList(userName, movieId));
     }
 
@@ -208,8 +206,7 @@ public class UserController {
     @PostMapping("/watched/{userName}/tv/{tvShowId}")
     public ResponseEntity<Boolean> addTvShowToUserWatchedList(
             @PathVariable Long tvShowId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.addTvShowToWatchedList(userName, tvShowId));
     }
 
@@ -223,8 +220,7 @@ public class UserController {
     @PostMapping("/favorite/{userName}/tv/{tvShowId}")
     public ResponseEntity<Boolean> addTvShowToUserFavoriteList(
             @PathVariable Long tvShowId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.addTvShowToFavoriteList(userName, tvShowId));
     }
 
@@ -238,8 +234,7 @@ public class UserController {
     @DeleteMapping("/favorite/{userName}/tv/{tvShowId}")
     public ResponseEntity<Boolean> removeTvShowFromUserFavoriteList(
             @PathVariable Long tvShowId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.removeTvShowFromFavoriteList(userName, tvShowId));
     }
 
@@ -253,8 +248,7 @@ public class UserController {
     @DeleteMapping("/watched/{userName}/tv/{tvShowId}")
     public ResponseEntity<Boolean> removeTvShowFromUserWatchedList(
             @PathVariable Long tvShowId,
-            @PathVariable String userName
-    ) {
+            @PathVariable String userName) {
         return ResponseEntity.ok(userService.removeTvShowFromWatchedList(userName, tvShowId));
     }
 

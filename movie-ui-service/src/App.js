@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-var react_router_dom_1 = require("react-router-dom");
-var HomePage_tsx_1 = require("./pages/HomePage/HomePage.tsx");
+const react_router_dom_1 = require("react-router-dom");
+const HomePage_tsx_1 = require("./pages/HomePage/HomePage.tsx");
 function App() {
     return (<react_router_dom_1.BrowserRouter>
             <react_router_dom_1.Routes>

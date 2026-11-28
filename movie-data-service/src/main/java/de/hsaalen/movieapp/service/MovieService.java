@@ -22,13 +22,17 @@ import de.hsaalen.movieapp.repository.MovieRepository;
 import de.hsaalen.movieapp.repository.MovieReviewRepository;
 import de.hsaalen.movieapp.repository.UserRepository;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
+
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -40,11 +44,12 @@ import java.util.stream.Collectors;
  * Integrates with TMDB API for movie data and manages local reviews storage.
  */
 @Service
+@Validated
 public class MovieService {
 
     private final ObjectMapper objectMapper;
     private final MovieRepository movieRepository;
-    private final RestTemplate restTemplate;
+    private final WebClient webClient;
     private final MovieReviewRepository movieReviewRepository;
     private final UserRepository userRepository;
     private final String tmdbUrlPrefix = "http://tmdb-integration-service:8001/api/";
@@ -54,17 +59,46 @@ public class MovieService {
      *
      * @param objectMapper          the object mapper
      * @param movieRepository       the movie repository
-     * @param restTemplate          the rest template
+     * @param webclient             the web client
      * @param movieReviewRepository the movie review repository
      * @param userRepository        the user repository
      */
-    @Autowired
-    public MovieService(ObjectMapper objectMapper, MovieRepository movieRepository, RestTemplate restTemplate, MovieReviewRepository movieReviewRepository, UserRepository userRepository) {
+    public MovieService(ObjectMapper objectMapper, MovieRepository movieRepository, WebClient webclient,
+            MovieReviewRepository movieReviewRepository, UserRepository userRepository) {
         this.objectMapper = objectMapper;
         this.movieRepository = movieRepository;
-        this.restTemplate = restTemplate;
+        this.webClient = webclient;
         this.movieReviewRepository = movieReviewRepository;
         this.userRepository = userRepository;
+    }
+
+    /**
+     * Helper method that encapsulates WebClient calls with proper error handling
+     * 
+     * @param url The URL to fetch data from
+     * @return Mono<String> with the response body as string
+     */
+    private String useWebClient(String url) {
+        return webClient.get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(String.class)
+                .switchIfEmpty(Mono.error(
+                        new RuntimeException("Empty response from " + url)))
+                .doOnError(error -> System.err.println("WebClient error for URL " + url + ": " + error.getMessage()))
+                .onErrorMap(ex -> {
+                    if (ex instanceof WebClientResponseException webEx) {
+                        return new RuntimeException(
+                                "Failed to fetch from " + url
+                                        + " (HTTP " + webEx.getStatusCode().value() + "): "
+                                        + webEx.getMessage(),
+                                ex);
+                    }
+
+                    return new RuntimeException(
+                            "Failed to fetch from " + url + ": " + ex.getMessage(), ex);
+                })
+                .block();
     }
 
     /**
@@ -77,7 +111,7 @@ public class MovieService {
     public List<Movie> getPopularMovies() {
         try {
             String url = tmdbUrlPrefix + "tmdb/movie/popular";
-            String popularMoviesJson = restTemplate.getForObject(url, String.class);
+            String popularMoviesJson = useWebClient(url);
             JsonNode rootNode = objectMapper.readTree(popularMoviesJson);
             JsonNode resultsNode = rootNode.path("results");
             List<Movie> moviesFromTmdb = new ArrayList<>();
@@ -119,7 +153,6 @@ public class MovieService {
         }
     }
 
-
     private Movie mapJsonNodeToMovie(JsonNode movieNode) {
         JsonNode genresArray = movieNode.path("genres");
         JsonNode genreIdsArray = movieNode.path("genre_ids");
@@ -149,8 +182,7 @@ public class MovieService {
                 movieNode.path("release_date").asText(),
                 movieNode.path("vote_average").asDouble(),
                 movieNode.path("vote_count").asInt(),
-                LocalDateTime.now()
-        );
+                LocalDateTime.now());
     }
 
     /**
@@ -184,7 +216,8 @@ public class MovieService {
 
     /**
      * Retrieves a specific movie by its TMDB ID.
-     * Fetches from local DB first, then from TMDB API if not found, saving it locally.
+     * Fetches from local DB first, then from TMDB API if not found, saving it
+     * locally.
      *
      * @param tmdbMovieId The TMDB ID of the movie to retrieve
      * @return Optional containing the movie if found, or empty if not found
@@ -207,7 +240,7 @@ public class MovieService {
 
         try {
             String url = tmdbUrlPrefix + "tmdb/movie/" + tmdbMovieId;
-            String movieDetailsJson = restTemplate.getForObject(url, String.class);
+            String movieDetailsJson = useWebClient(url);
 
             if (movieDetailsJson == null || movieDetailsJson.isEmpty()) {
                 System.err.println("TMDB API returned empty response for movie ID: " + tmdbMovieId);
@@ -234,13 +267,15 @@ public class MovieService {
                 return Optional.of(movieFromTmdb);
             }
         } catch (NumberFormatException e) {
-            System.err.println("Invalid movie ID format provided (should be Long): " + tmdbMovieId + ". Error: " + e.getMessage());
+            System.err.println(
+                    "Invalid movie ID format provided (should be Long): " + tmdbMovieId + ". Error: " + e.getMessage());
             return Optional.empty();
         } catch (IOException e) {
             System.err.println("Error parsing movie details JSON for TMDB ID " + tmdbMovieId + ": " + e.getMessage());
             return Optional.empty();
         } catch (Exception e) {
-            System.err.println("Error calling TMDB API or processing details for TMDB ID " + tmdbMovieId + ": " + e.getMessage());
+            System.err.println(
+                    "Error calling TMDB API or processing details for TMDB ID " + tmdbMovieId + ": " + e.getMessage());
             e.printStackTrace();
             return Optional.empty();
         }
@@ -255,7 +290,7 @@ public class MovieService {
     public List<PersonDTO> getMovieCreditsById(String movieId) {
         try {
             String url = tmdbUrlPrefix + "tmdb/movie/" + movieId + "/credits";
-            String movieJson = restTemplate.getForObject(url, String.class);
+            String movieJson = useWebClient(url);
 
             if (movieJson == null || movieJson.isEmpty()) {
                 System.err.println("TMDB API returned empty response for movie ID: " + movieId);
@@ -274,8 +309,7 @@ public class MovieService {
                             personNode.path("adult").asBoolean(),
                             personNode.path("profile_path").asText(),
                             personNode.path("popularity").asDouble(),
-                            personNode.path("known_for_department").asText()
-                    );
+                            personNode.path("known_for_department").asText());
                     creditsFromTmdb.add(person);
                 }
             }
@@ -298,10 +332,11 @@ public class MovieService {
      * @return the list
      */
     @Transactional
-    public List<Movie> searchMovies(String query, Integer page, Boolean includeAdult, String language, String region, Integer year) {
+    public List<Movie> searchMovies(String query, Integer page, Boolean includeAdult, String language, String region,
+            Integer year) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/movie/search")
+                    .fromUriString(tmdbUrlPrefix + "tmdb/movie/search")
                     .queryParam("query", query)
                     .queryParamIfPresent("page", Optional.ofNullable(page))
                     .queryParamIfPresent("include_adult", Optional.ofNullable(includeAdult))
@@ -311,8 +346,7 @@ public class MovieService {
                     .build()
                     .toUriString();
 
-            RestTemplate restTemplate = new RestTemplate();
-            String movieJson = restTemplate.getForObject(url, String.class);
+            String movieJson = useWebClient(url);
 
             JsonNode rootNode = objectMapper.readTree(movieJson);
             JsonNode resultsNode = rootNode.path("results");
@@ -338,7 +372,7 @@ public class MovieService {
             String url = UriComponentsBuilder.fromUriString(tmdbUrlPrefix + "tmdb/movie/" + movieId + "/review")
                     .queryParam("page", page)
                     .toUriString();
-            String tmdbReviewPage = restTemplate.getForObject(url, String.class);
+            String tmdbReviewPage = useWebClient(url);
 
             ObjectMapper objectMapper = new ObjectMapper();
             return objectMapper.readValue(tmdbReviewPage, TmdbReviewPageDTO.class);
@@ -356,7 +390,7 @@ public class MovieService {
     @Transactional
     public List<Movie> getMovieRecommendations(String movieId) {
         String url = tmdbUrlPrefix + "tmdb/movie/" + movieId + "/recommendation";
-        String movieJson = restTemplate.getForObject(url, String.class);
+        String movieJson = useWebClient(url);
         try {
             JsonNode rootNode = objectMapper.readTree(movieJson);
             JsonNode resultsNode = rootNode.path("results");
@@ -376,7 +410,7 @@ public class MovieService {
     @Transactional
     public List<Movie> discoverMovieByGenreId(String genreId) {
         String url = tmdbUrlPrefix + "tmdb/movie/genre/" + genreId;
-        String movieJson = restTemplate.getForObject(url, String.class);
+        String movieJson = useWebClient(url);
         try {
             JsonNode rootNode = objectMapper.readTree(movieJson);
             JsonNode resultsNode = rootNode.path("results");
@@ -396,7 +430,8 @@ public class MovieService {
      */
     @Transactional
     public ReviewResponseDTO addReview(Long movieTmdbId, ReviewRequestDTO reviewRequest) {
-        System.out.println("Review Request: " + reviewRequest.getUsername() + " " + reviewRequest.getComment() + " " + reviewRequest.getRating());
+        System.out.println("Review Request: " + reviewRequest.getUsername() + " " + reviewRequest.getComment() + " "
+                + reviewRequest.getRating());
         Optional<Movie> movie = movieRepository.findFirstByTmdbId(movieTmdbId);
         if (movie.isEmpty()) {
             Optional<Movie> fetchedMovie = getMovieByTmdbId(movieTmdbId);
@@ -409,8 +444,8 @@ public class MovieService {
         }
 
         Users user = userRepository.findByUsername(reviewRequest.getUsername())
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found: " + reviewRequest.getUsername()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "User not found: " + reviewRequest.getUsername()));
 
         MovieReview newMovieReview = new MovieReview();
         newMovieReview.setComment(reviewRequest.getComment());
@@ -507,12 +542,12 @@ public class MovieService {
     public void cleanupDuplicateMovies() {
         List<Movie> allMovies = movieRepository.findAllWithGenres();
         Map<Long, List<Movie>> moviesByTmdbId = allMovies.stream()
-                .collect(Collectors.groupingBy(Movie::getTmdbId));
+                .collect(Collectors.groupingBy((@NonNull Movie movie) -> movie.getTmdbId()));
 
         moviesByTmdbId.forEach((tmdbId, movies) -> {
             if (movies.size() > 1) {
                 // Sort by ID and keep the first one (oldest), delete the rest
-                movies.sort(Comparator.comparing(Movie::getId));
+                movies.sort(Comparator.comparing((@NonNull Movie movie) -> movie.getId()));
                 List<Movie> duplicates = movies.subList(1, movies.size());
                 movieRepository.deleteAll(duplicates);
                 System.out.println("Cleaned up " + duplicates.size() + " duplicate movies for TMDB ID: " + tmdbId);
@@ -529,7 +564,7 @@ public class MovieService {
     public List<Movie> getTopRatedMovies(Integer page) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/movie/top-rated")
+                    .fromUriString(tmdbUrlPrefix + "tmdb/movie/top-rated")
                     .queryParamIfPresent("page", Optional.ofNullable(page))
                     .build()
                     .toUriString();
@@ -549,7 +584,7 @@ public class MovieService {
     public List<Movie> getNowPlayingMovies(Integer page) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/movie/now-playing")
+                    .fromUriString(tmdbUrlPrefix + "tmdb/movie/now-playing")
                     .queryParamIfPresent("page", Optional.ofNullable(page))
                     .build()
                     .toUriString();
@@ -569,7 +604,7 @@ public class MovieService {
     public List<Movie> getUpcomingMovies(Integer page) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/movie/upcoming")
+                    .fromUriString(tmdbUrlPrefix + "tmdb/movie/upcoming")
                     .queryParamIfPresent("page", Optional.ofNullable(page))
                     .build()
                     .toUriString();
@@ -582,8 +617,7 @@ public class MovieService {
 
     @NotNull
     private List<Movie> fetchAndConvertMovieList(String url) throws JsonProcessingException {
-        RestTemplate restTemplate = new RestTemplate();
-        String movieDetailsJson = restTemplate.getForObject(url, String.class);
+        String movieDetailsJson = useWebClient(url);
         JsonNode rootNode = objectMapper.readTree(movieDetailsJson);
         JsonNode resultsNode = rootNode.path("results");
         return convertNodeToList(resultsNode);
@@ -622,8 +656,7 @@ public class MovieService {
                         movieNode.path("release_date").asText(),
                         movieNode.path("vote_average").asDouble(),
                         movieNode.path("vote_count").asInt(),
-                        LocalDateTime.now()
-                );
+                        LocalDateTime.now());
                 moviesFromTmdb.add(movie);
             }
         }
@@ -639,7 +672,7 @@ public class MovieService {
     public List<Movie> getPersonMovieCredits(Long personId) {
         try {
             String url = tmdbUrlPrefix + "tmdb/person/" + personId + "/movie-credits";
-            String popularMoviesJson = restTemplate.getForObject(url, String.class);
+            String popularMoviesJson = useWebClient(url);
             JsonNode rootNode = objectMapper.readTree(popularMoviesJson);
             JsonNode resultsNode = rootNode.path("cast");
             List<Movie> moviesFromTmdb = new ArrayList<>();

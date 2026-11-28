@@ -12,7 +12,6 @@ import de.hsaalen.movieapp.dto.RegisterRequest;
 import de.hsaalen.movieapp.model.Users;
 import de.hsaalen.movieapp.security.JwtUtil;
 import de.hsaalen.movieapp.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,10 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 public class AuthController {
 
-    @Autowired
     private UserService userService;
-
-    @Autowired
     private JwtUtil jwtUtil;
 
     @PostMapping("/login")

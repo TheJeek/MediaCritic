@@ -36,7 +36,7 @@ public class UserWatchedTvShow {
     /**
      * Instantiates a new User watched tv show.
      */
-// Constructors
+    // Constructors
     public UserWatchedTvShow() {
     }
 
@@ -58,7 +58,7 @@ public class UserWatchedTvShow {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

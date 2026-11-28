@@ -8,14 +8,12 @@ package de.hsaalen.movieapp.repository;
 
 import de.hsaalen.movieapp.model.TvShowReview;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 /**
  * The interface Tv show review repository.
  */
-@Repository
 public interface TvShowReviewRepository extends JpaRepository<TvShowReview, Long> {
     /**
      * Find by tv show id list.

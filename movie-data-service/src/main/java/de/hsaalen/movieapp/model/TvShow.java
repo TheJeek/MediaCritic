@@ -62,7 +62,6 @@ public class TvShow {
      */
     private Integer voteCount;
 
-
     @OneToMany(mappedBy = "tvShow", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<TvShowReview> reviews = new ArrayList<>();
@@ -80,7 +79,8 @@ public class TvShow {
      * @param voteAverage  the vote average
      * @param voteCount    the vote count
      */
-    public TvShow(Long tmdbId, String name, List<Genre> genres, String overview, Double popularity, String posterPath, String firstAirDate, Double voteAverage, Integer voteCount) {
+    public TvShow(Long tmdbId, String name, List<Genre> genres, String overview, Double popularity, String posterPath,
+            String firstAirDate, Double voteAverage, Integer voteCount) {
         this.tmdbId = tmdbId;
         this.name = name;
         this.genres = genres;
@@ -157,7 +157,6 @@ public class TvShow {
         this.tmdbId = tmdbId;
     }
 
-
     /**
      * Gets overview.
      *
@@ -193,7 +192,6 @@ public class TvShow {
     public void setPosterPath(String posterPath) {
         this.posterPath = posterPath;
     }
-
 
     /**
      * Gets vote average.
@@ -303,4 +301,3 @@ public class TvShow {
         this.genres = genres;
     }
 }
-

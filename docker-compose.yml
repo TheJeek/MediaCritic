@@ -26,8 +26,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8001:8001"
-    environment:
-      - TMDB_API_KEY=93565fa47b513abca7d3e6a0f701bc3b
+    env_file:
+      - .env
     networks:
       - movieapp-network
       - observability

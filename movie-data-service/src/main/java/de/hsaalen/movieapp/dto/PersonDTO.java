@@ -28,7 +28,8 @@ public class PersonDTO {
      * @param popularity         the popularity
      * @param knownForDepartment the known for department
      */
-    public PersonDTO(Long id, String name, Boolean adult, String profilePath, Double popularity, String knownForDepartment) {
+    public PersonDTO(Long id, String name, Boolean adult, String profilePath, Double popularity,
+            String knownForDepartment) {
         this.id = id;
         this.name = name;
         this.adult = adult;

@@ -36,7 +36,7 @@ public class UserFavoriteTvShow {
     /**
      * Instantiates a new User favorite tv show.
      */
-// Constructors
+    // Constructors
     public UserFavoriteTvShow() {
     }
 
@@ -58,7 +58,7 @@ public class UserFavoriteTvShow {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

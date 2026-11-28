@@ -8,7 +8,6 @@
 package de.hsaalen.movieapp;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -28,14 +27,13 @@ public class WebConfig implements WebMvcConfigurer {
 
     /**
      * Configures CORS settings for API endpoints.
-     * Allows frontend applications running on localhost:3000 to access the backend API.
+     * Allows frontend applications running on localhost:3000 to access the backend
+     * API.
      *
      * @param registry The CorsRegistry to add mappings to
      */
     @Override
-    public void addCorsMappings(@NonNull CorsRegistry registry) {
+    public void addCorsMappings(CorsRegistry registry) {
         logger.info("WebConfig: CORS configuration is now primarily handled by SecurityConfig.");
     }
 }
-
-

@@ -11,7 +11,6 @@ import de.hsaalen.movieapp.model.TvShow;
 import de.hsaalen.movieapp.service.TvShowService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,7 +37,6 @@ public class TvShowController {
      *
      * @param tvShowService The service to handle TvShow business logic
      */
-    @Autowired
     public TvShowController(TvShowService tvShowService) {
         this.tvShowService = tvShowService;
     }
@@ -85,15 +83,15 @@ public class TvShowController {
             TmdbReviewPageDTO reviewPage = tvShowService.fetchTmdbReviews(tvShowId, page);
 
             if (reviewPage.getResults().isEmpty() && page > reviewPage.getTotalPages()) {
-                logger.warn("Page number {} exceeds TMDB total pages {} for TvShow {}", page, reviewPage.getTotalPages(), tvShowId);
+                logger.warn("Page number {} exceeds TMDB total pages {} for TvShow {}", page,
+                        reviewPage.getTotalPages(), tvShowId);
             }
 
             TvShowWithTmdbReviewsDTO response = new TvShowWithTmdbReviewsDTO(
                     tvShowDto,
                     reviewPage.getResults(),
                     reviewPage.getPage(),
-                    reviewPage.getTotalPages()
-            );
+                    reviewPage.getTotalPages());
             return ResponseEntity.ok(response);
         } catch (NumberFormatException e) {
             logger.warn("Invalid TvShow ID format: {}", tvShowId);
@@ -184,8 +182,7 @@ public class TvShowController {
      */
     @GetMapping("/top-rated")
     public ResponseEntity<List<TvShowResponseDTO>> getTopRatedTvShows(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<TvShow> searchResults = tvShowService.getTopRatedTvShows(page);
             List<TvShowResponseDTO> tvShowDTOs = searchResults.stream()
@@ -206,8 +203,7 @@ public class TvShowController {
      */
     @GetMapping("/now-playing")
     public ResponseEntity<List<TvShowResponseDTO>> getNowPlayingTvShows(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<TvShow> searchResults = tvShowService.getNowPlayingTvShows(page);
             List<TvShowResponseDTO> tvShowDTOs = searchResults.stream()
@@ -228,8 +224,7 @@ public class TvShowController {
      */
     @GetMapping("/upcoming")
     public ResponseEntity<List<TvShowResponseDTO>> getUpcomingTvShows(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<TvShow> searchResults = tvShowService.getUpcomingTvShows(page);
             List<TvShowResponseDTO> tvShowDTOs = searchResults.stream()

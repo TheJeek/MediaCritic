@@ -20,13 +20,15 @@ import de.hsaalen.movieapp.model.Users;
 import de.hsaalen.movieapp.repository.TvShowRepository;
 import de.hsaalen.movieapp.repository.TvShowReviewRepository;
 import de.hsaalen.movieapp.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -43,7 +45,7 @@ public class TvShowService {
 
     private final ObjectMapper objectMapper;
     private final TvShowRepository tvShowRepository;
-    private final RestTemplate restTemplate;
+    private final WebClient webClient;
     private final TvShowReviewRepository tvShowReviewRepository;
     private final UserRepository userRepository;
     private final String tmdbUrlPrefix = "http://tmdb-integration-service:8001/api/";
@@ -53,17 +55,46 @@ public class TvShowService {
      *
      * @param objectMapper           the object mapper
      * @param tvShowRepository       the tv show repository
-     * @param restTemplate           the rest template
+     * @param webclient              the web client
      * @param tvShowReviewRepository the tv show review repository
      * @param userRepository         the user repository
      */
-    @Autowired
-    public TvShowService(ObjectMapper objectMapper, TvShowRepository tvShowRepository, RestTemplate restTemplate, TvShowReviewRepository tvShowReviewRepository, UserRepository userRepository) {
+    public TvShowService(ObjectMapper objectMapper, TvShowRepository tvShowRepository, WebClient webclient,
+            TvShowReviewRepository tvShowReviewRepository, UserRepository userRepository) {
         this.objectMapper = objectMapper;
         this.tvShowRepository = tvShowRepository;
-        this.restTemplate = restTemplate;
+        this.webClient = webclient;
         this.tvShowReviewRepository = tvShowReviewRepository;
         this.userRepository = userRepository;
+    }
+
+    /**
+     * Helper method that encapsulates WebClient calls with proper error handling
+     * 
+     * @param url The URL to fetch data from
+     * @return Mono<String> with the response body as string
+     */
+    private String useWebClient(String url) {
+        return webClient.get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(String.class)
+                .switchIfEmpty(Mono.error(
+                        new RuntimeException("Empty response from " + url)))
+                .doOnError(error -> System.err.println("WebClient error for URL " + url + ": " + error.getMessage()))
+                .onErrorMap(ex -> {
+                    if (ex instanceof WebClientResponseException webEx) {
+                        return new RuntimeException(
+                                "Failed to fetch from " + url
+                                        + " (HTTP " + webEx.getStatusCode().value() + "): "
+                                        + webEx.getMessage(),
+                                ex);
+                    }
+
+                    return new RuntimeException(
+                            "Failed to fetch from " + url + ": " + ex.getMessage(), ex);
+                })
+                .block();
     }
 
     /**
@@ -75,7 +106,7 @@ public class TvShowService {
     public List<TvShow> getPopularTvShows() {
         try {
             String url = tmdbUrlPrefix + "tmdb/tv/popular";
-            String tvShowJson = restTemplate.getForObject(url, String.class);
+            String tvShowJson = useWebClient(url);
             JsonNode rootNode = objectMapper.readTree(tvShowJson);
             JsonNode resultsNode = rootNode.path("results");
             List<TvShow> tvShowsFromTmdb = new ArrayList<>();
@@ -163,7 +194,7 @@ public class TvShowService {
      */
     public List<TvShow> getTvRecommendations(String tvShowId) {
         String url = tmdbUrlPrefix + "tmdb/tv/" + tvShowId + "/recommendation";
-        String tvRecommendationsJson = restTemplate.getForObject(url, String.class);
+        String tvRecommendationsJson = useWebClient(url);
         return parseTvShowList(tvRecommendationsJson);
     }
 
@@ -175,7 +206,7 @@ public class TvShowService {
      */
     public List<TvShow> discoverTvShowsByGenreId(String genreId) {
         String url = tmdbUrlPrefix + "tmdb/tv/genre/" + genreId;
-        String tvRecommendationsJson = restTemplate.getForObject(url, String.class);
+        String tvRecommendationsJson = useWebClient(url);
         return parseTvShowList(tvRecommendationsJson);
     }
 
@@ -208,7 +239,7 @@ public class TvShowService {
      */
     public List<TvShow> searchTvShows(String query, Integer page, String language, String firstAirDateYear) {
         String url = UriComponentsBuilder
-                .fromHttpUrl(tmdbUrlPrefix + "tmdb/tv/search")
+                .fromUriString(tmdbUrlPrefix + "tmdb/tv/search")
                 .queryParam("query", query)
                 .queryParamIfPresent("page", Optional.ofNullable(page))
                 .queryParamIfPresent("language", Optional.ofNullable(language))
@@ -216,8 +247,7 @@ public class TvShowService {
                 .build()
                 .toUriString();
 
-        RestTemplate restTemplate = new RestTemplate();
-        String searchedTvShowDetailsJson = restTemplate.getForObject(url, String.class);
+        String searchedTvShowDetailsJson = useWebClient(url);
 
         return parseTvShowList(searchedTvShowDetailsJson);
     }
@@ -230,12 +260,11 @@ public class TvShowService {
      */
     public List<TvShow> getTopRatedTvShows(Integer page) {
         String url = UriComponentsBuilder
-                .fromHttpUrl(tmdbUrlPrefix + "tmdb/tv/top-rated")
+                .fromUriString(tmdbUrlPrefix + "tmdb/tv/top-rated")
                 .queryParamIfPresent("page", Optional.ofNullable(page))
                 .build()
                 .toUriString();
-        RestTemplate restTemplate = new RestTemplate();
-        String searchedTvShowDetailsJson = restTemplate.getForObject(url, String.class);
+        String searchedTvShowDetailsJson = useWebClient(url);
         return parseTvShowList(searchedTvShowDetailsJson);
     }
 
@@ -247,12 +276,11 @@ public class TvShowService {
      */
     public List<TvShow> getNowPlayingTvShows(Integer page) {
         String url = UriComponentsBuilder
-                .fromHttpUrl(tmdbUrlPrefix + "tmdb/tv/now-playing")
+                .fromUriString(tmdbUrlPrefix + "tmdb/tv/now-playing")
                 .queryParamIfPresent("page", Optional.ofNullable(page))
                 .build()
                 .toUriString();
-        RestTemplate restTemplate = new RestTemplate();
-        String searchedTvShowDetailsJson = restTemplate.getForObject(url, String.class);
+        String searchedTvShowDetailsJson = useWebClient(url);
         return parseTvShowList(searchedTvShowDetailsJson);
     }
 
@@ -264,12 +292,11 @@ public class TvShowService {
      */
     public List<TvShow> getUpcomingTvShows(Integer page) {
         String url = UriComponentsBuilder
-                .fromHttpUrl(tmdbUrlPrefix + "tmdb/tv/upcoming")
+                .fromUriString(tmdbUrlPrefix + "tmdb/tv/upcoming")
                 .queryParamIfPresent("page", Optional.ofNullable(page))
                 .build()
                 .toUriString();
-        RestTemplate restTemplate = new RestTemplate();
-        String searchedTvShowDetailsJson = restTemplate.getForObject(url, String.class);
+        String searchedTvShowDetailsJson = useWebClient(url);
         return parseTvShowList(searchedTvShowDetailsJson);
     }
 
@@ -314,7 +341,8 @@ public class TvShowService {
      */
     @Transactional
     public ReviewResponseDTO addReview(Long tvShowTmdbId, ReviewRequestDTO reviewRequest) {
-        System.out.println("Review Request: " + reviewRequest.getUsername() + " " + reviewRequest.getComment() + " " + reviewRequest.getRating());
+        System.out.println("Review Request: " + reviewRequest.getUsername() + " " + reviewRequest.getComment() + " "
+                + reviewRequest.getRating());
         Optional<TvShow> tvShow = tvShowRepository.findByTmdbId(tvShowTmdbId);
         if (tvShow.isEmpty()) {
             Optional<TvShow> fetchedTvShow = getTvShowByTmdbId(tvShowTmdbId);
@@ -322,13 +350,14 @@ public class TvShowService {
                 tvShow = fetchedTvShow;
                 tvShowRepository.save(fetchedTvShow.get());
             } else {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "TvShow not found with TMDB ID: " + tvShowTmdbId);
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "TvShow not found with TMDB ID: " + tvShowTmdbId);
             }
         }
 
         Users user = userRepository.findByUsername(reviewRequest.getUsername())
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found: " + reviewRequest.getUsername()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "User not found: " + reviewRequest.getUsername()));
 
         TvShowReview newTvShowReview = new TvShowReview();
         newTvShowReview.setComment(reviewRequest.getComment());
@@ -381,7 +410,7 @@ public class TvShowService {
 
         try {
             String url = tmdbUrlPrefix + "tmdb/tv/" + tmdbTvShowId;
-            String tvShowDetailsJson = restTemplate.getForObject(url, String.class);
+            String tvShowDetailsJson = useWebClient(url);
 
             if (tvShowDetailsJson == null || tvShowDetailsJson.isEmpty()) {
                 System.err.println("TMDB API returned empty response for tvShow ID: " + tmdbTvShowId);
@@ -393,13 +422,15 @@ public class TvShowService {
             return Optional.of(tvShowFromTmdb);
 
         } catch (NumberFormatException e) {
-            System.err.println("Invalid tvShow ID format provided (should be Long): " + tmdbTvShowId + ". Error: " + e.getMessage());
+            System.err.println("Invalid tvShow ID format provided (should be Long): " + tmdbTvShowId + ". Error: "
+                    + e.getMessage());
             return Optional.empty();
         } catch (IOException e) {
             System.err.println("Error parsing tvShow details JSON for TMDB ID " + tmdbTvShowId + ": " + e.getMessage());
             return Optional.empty();
         } catch (Exception e) {
-            System.err.println("Error calling TMDB API or processing details for TMDB ID " + tmdbTvShowId + ": " + e.getMessage());
+            System.err.println(
+                    "Error calling TMDB API or processing details for TMDB ID " + tmdbTvShowId + ": " + e.getMessage());
             e.printStackTrace();
             return Optional.empty();
         }
@@ -410,7 +441,8 @@ public class TvShowService {
         JsonNode genreIdsArray = tvShowNode.path("genre_ids");
         List<Genre> genres = new ArrayList<>();
 
-        // Check if we have full genre objects with names (from TV show details endpoint)
+        // Check if we have full genre objects with names (from TV show details
+        // endpoint)
         if (genresArray.isArray() && genresArray.size() > 0) {
             for (JsonNode genreNode : genresArray) {
                 long genreId = genreNode.path("id").asLong();
@@ -436,8 +468,7 @@ public class TvShowService {
                 tvShowNode.path("poster_path").asText(),
                 tvShowNode.path("first_air_date").asText(),
                 tvShowNode.path("vote_average").asDouble(),
-                tvShowNode.path("vote_count").asInt()
-        );
+                tvShowNode.path("vote_count").asInt());
     }
 
     /**
@@ -454,7 +485,7 @@ public class TvShowService {
             String url = UriComponentsBuilder.fromUriString(tmdbUrlPrefix + "tmdb/tv/" + tvShowId + "/review")
                     .queryParam("page", page)
                     .toUriString();
-            String tmdbReviewPage = restTemplate.getForObject(url, String.class);
+            String tmdbReviewPage = useWebClient(url);
 
             ObjectMapper objectMapper = new ObjectMapper();
             return objectMapper.readValue(tmdbReviewPage, TmdbReviewPageDTO.class);
@@ -492,7 +523,7 @@ public class TvShowService {
     public List<PersonDTO> getTvShowCreditsById(String tvShowId) {
         try {
             String url = tmdbUrlPrefix + "tmdb/tv/" + tvShowId + "/credits";
-            String creditsDetailsJson = restTemplate.getForObject(url, String.class);
+            String creditsDetailsJson = useWebClient(url);
 
             if (creditsDetailsJson == null || creditsDetailsJson.isEmpty()) {
                 System.err.println("TMDB API returned empty response for Tv Show ID: " + tvShowId);
@@ -511,8 +542,7 @@ public class TvShowService {
                             personNode.path("adult").asBoolean(),
                             personNode.path("profile_path").asText(),
                             personNode.path("popularity").asDouble(),
-                            personNode.path("known_for_department").asText()
-                    );
+                            personNode.path("known_for_department").asText());
                     creditsFromTmdb.add(person);
                 }
             }
@@ -532,7 +562,7 @@ public class TvShowService {
     public List<TvShow> getPersonTvCredits(Long personId) {
         try {
             String url = tmdbUrlPrefix + "tmdb/person/" + personId + "/tv-credits";
-            String tvShowJson = restTemplate.getForObject(url, String.class);
+            String tvShowJson = useWebClient(url);
             JsonNode rootNode = objectMapper.readTree(tvShowJson);
             JsonNode resultsNode = rootNode.path("cast");
             List<TvShow> tvShowsFromTmdb = new ArrayList<>();

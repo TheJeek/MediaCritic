@@ -36,7 +36,7 @@ public class UserWatchedMovie {
     /**
      * Instantiates a new User watched movie.
      */
-// Constructors
+    // Constructors
     public UserWatchedMovie() {
     }
 
@@ -58,7 +58,7 @@ public class UserWatchedMovie {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

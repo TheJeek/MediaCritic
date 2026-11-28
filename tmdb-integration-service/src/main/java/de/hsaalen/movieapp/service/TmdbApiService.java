@@ -6,9 +6,14 @@
 
 package de.hsaalen.movieapp.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+
+import reactor.core.publisher.Mono;
+
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * Implementation of the TmdbApiService interface.
@@ -17,8 +22,51 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Service
 public class TmdbApiService {
 
-    private final String apiKey = "93565fa47b513abca7d3e6a0f701bc3b";
+    @Value("${tmdb.api.key}")
+    private String apiKey;
+
     private final String baseUrl = "https://api.themoviedb.org/3";
+    
+    
+    private final WebClient webClient;
+
+    /**
+     * Instantiates a new TmdbApi service.
+     *
+     * @param webclient              the web client
+     */
+    public TmdbApiService(WebClient webclient) {
+        this.webClient = webclient;
+    }
+
+    /**
+     * Helper method that encapsulates WebClient calls with proper error handling
+     * @param url The URL to fetch data from
+     * @return Mono<String> with the response body as string
+     */
+    private String useWebClient(String url) {
+    return webClient.get()
+            .uri(url)
+            .retrieve()
+            .bodyToMono(String.class)
+            .switchIfEmpty(Mono.error(
+                    new RuntimeException("Empty response from " + url)))
+            .doOnError(error ->
+                    System.err.println("WebClient error for URL " + url + ": " + error.getMessage()))
+            .onErrorMap(ex -> {
+                if (ex instanceof WebClientResponseException webEx) {
+                    return new RuntimeException(
+                            "Failed to fetch from " + url
+                                    + " (HTTP " + webEx.getStatusCode().value() + "): "
+                                    + webEx.getMessage(), ex);
+                }
+
+                return new RuntimeException(
+                        "Failed to fetch from " + url + ": " + ex.getMessage(), ex);
+            })
+            .block();
+    }
+
 
     /**
      * Retrieves detailed information about a specific movie from TMDB API.
@@ -28,8 +76,7 @@ public class TmdbApiService {
      */
     public String getMovieById(Long movieId) {
         String url = String.format("%s/movie/%d?api_key=%s", baseUrl, movieId, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
 
@@ -41,8 +88,7 @@ public class TmdbApiService {
      */
     public String getTvShowById(Long tvShowId) {
         String url = String.format("%s/tv/%d?api_key=%s", baseUrl, tvShowId, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -54,8 +100,7 @@ public class TmdbApiService {
      */
     public String getMovieReviewsById(String movieId, int page) {
         String url = String.format("%s/movie/%s/reviews?api_key=%s&page=%d", baseUrl, movieId, apiKey, page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
 
@@ -68,8 +113,7 @@ public class TmdbApiService {
      */
     public String getTvShowReviewsById(String tvShowId, int page) {
         String url = String.format("%s/tv/%s/reviews?api_key=%s&page=%d", baseUrl, tvShowId, apiKey, page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -79,8 +123,7 @@ public class TmdbApiService {
      */
     public String getPopularMovies() {
         String url = String.format("%s/movie/popular?api_key=%s", baseUrl, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -90,8 +133,7 @@ public class TmdbApiService {
      */
     public String getPopularTvShows() {
         String url = String.format("%s/tv/popular?api_key=%s", baseUrl, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -102,8 +144,7 @@ public class TmdbApiService {
      */
     public String getMovieRecommendations(String movieId) {
         String url = String.format("%s/movie/%s/recommendations?api_key=%s", baseUrl, movieId, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -114,8 +155,7 @@ public class TmdbApiService {
      */
     public String getTvShowRecommendations(String tvShowId) {
         String url = String.format("%s/tv/%s/recommendations?api_key=%s", baseUrl, tvShowId, apiKey);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(url, String.class);
+        return useWebClient(url);
     }
 
     /**
@@ -130,7 +170,7 @@ public class TmdbApiService {
      * @return ResponseEntity containing a JSON string containing matching movies from the TMDB API
      */
     public String searchMovie(String query, Integer page, Boolean includeAdult, String language, String region, Integer year) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/search/movie")
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/search/movie")
                 .queryParam("api_key", apiKey)
                 .queryParam("query", query);
 
@@ -139,8 +179,8 @@ public class TmdbApiService {
         if (language != null && !language.isBlank()) builder.queryParam("language", language);
         if (region != null && !region.isBlank()) builder.queryParam("region", region);
         if (year != null) builder.queryParam("year", year);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -153,7 +193,7 @@ public class TmdbApiService {
      * @return the string
      */
     public String searchTvShows(String query, Integer page, String language, String firstAirDateYear) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/search/tv")
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/search/tv")
                 .queryParam("api_key", apiKey)
                 .queryParam("query", query);
 
@@ -162,8 +202,8 @@ public class TmdbApiService {
         if (firstAirDateYear != null && !firstAirDateYear.isBlank()) {
             builder.queryParam("first_air_date_year", firstAirDateYear);
         }
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -174,13 +214,13 @@ public class TmdbApiService {
      * @return the string
      */
     public String searchPerson(String query, Integer page) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/search/person")
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/search/person")
                 .queryParam("api_key", apiKey)
                 .queryParam("query", query);
 
         if (page != null) builder.queryParam("page", page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -191,11 +231,11 @@ public class TmdbApiService {
      */
     public String getPerson(Long personId) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/person/" + personId)
+                .fromUriString(baseUrl + "/person/" + personId)
                 .queryParam("api_key", apiKey);
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -206,11 +246,11 @@ public class TmdbApiService {
      */
     public String getPersonMovieCredits(Long personId) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/person/" + personId + "/movie_credits")
+                .fromUriString(baseUrl + "/person/" + personId + "/movie_credits")
                 .queryParam("api_key", apiKey);
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -221,11 +261,11 @@ public class TmdbApiService {
      */
     public String getPersonTvCredits(Long personId) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/person/" + personId + "/tv_credits")
+                .fromUriString(baseUrl + "/person/" + personId + "/tv_credits")
                 .queryParam("api_key", apiKey);
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -236,13 +276,13 @@ public class TmdbApiService {
      * @return the string
      */
     public String searchMulti(String query, Integer page) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/search/multi")
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/search/multi")
                 .queryParam("api_key", apiKey)
                 .queryParam("query", query);
 
         if (page != null) builder.queryParam("page", page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -254,11 +294,11 @@ public class TmdbApiService {
      */
     public String getMovieCreditsById(String movieId, Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/movie/" + movieId + "/credits")
+                .fromUriString(baseUrl + "/movie/" + movieId + "/credits")
                 .queryParam("api_key", apiKey);
         if (page != null) builder.queryParam("page", page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -270,11 +310,11 @@ public class TmdbApiService {
      */
     public String getTvShowCreditsById(String tvShowId, Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/tv/" + tvShowId + "/credits")
+                .fromUriString(baseUrl + "/tv/" + tvShowId + "/credits")
                 .queryParam("api_key", apiKey);
         if (page != null) builder.queryParam("page", page);
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -286,7 +326,7 @@ public class TmdbApiService {
      */
     public String discoverTvShowByGenreId(String genreId, Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/discover/tv")
+                .fromUriString(baseUrl + "/discover/tv")
                 .queryParam("api_key", apiKey)
                 .queryParam("with_genres", genreId);
 
@@ -294,8 +334,8 @@ public class TmdbApiService {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -307,7 +347,7 @@ public class TmdbApiService {
      */
     public String discoverMovieByGenreId(String genreId, Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/discover/movie")
+                .fromUriString(baseUrl + "/discover/movie")
                 .queryParam("api_key", apiKey)
                 .queryParam("with_genres", genreId);
 
@@ -315,8 +355,8 @@ public class TmdbApiService {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -327,15 +367,15 @@ public class TmdbApiService {
      */
     public String getTopRatedMovies(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/movie/top_rated")
+                .fromUriString(baseUrl + "/movie/top_rated")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -346,15 +386,15 @@ public class TmdbApiService {
      */
     public String getNowPlayingMovies(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/movie/now_playing")
+                .fromUriString(baseUrl + "/movie/now_playing")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -365,15 +405,15 @@ public class TmdbApiService {
      */
     public String getUpcomingMovies(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/movie/upcoming")
+                .fromUriString(baseUrl + "/movie/upcoming")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -384,15 +424,15 @@ public class TmdbApiService {
      */
     public String getTopRatedTvShows(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/tv/top_rated")
+                .fromUriString(baseUrl + "/tv/top_rated")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -403,15 +443,15 @@ public class TmdbApiService {
      */
     public String getNowPlayingTvShows(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/tv/on_the_air")
+                .fromUriString(baseUrl + "/tv/on_the_air")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 
     /**
@@ -422,15 +462,14 @@ public class TmdbApiService {
      */
     public String getUpcomingTvShows(Integer page) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromHttpUrl(baseUrl + "/tv/airing_today")
+                .fromUriString(baseUrl + "/tv/airing_today")
                 .queryParam("api_key", apiKey);
 
         if (page != null) {
             builder.queryParam("page", page);
         }
 
-        RestTemplate restTemplate = new RestTemplate();
-        return restTemplate.getForObject(builder.toUriString(), String.class);
+        String url = builder.toUriString();
+        return useWebClient(url);
     }
 }
-

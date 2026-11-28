@@ -25,7 +25,8 @@ public class TvShowWithTmdbReviewsDTO {
      * @param tmdbPage       the tmdb page
      * @param tmdbTotalPages the tmdb total pages
      */
-    public TvShowWithTmdbReviewsDTO(TvShowResponseDTO tvShow, List<TmdbReviewDTO> tmdbReviews, int tmdbPage, int tmdbTotalPages) {
+    public TvShowWithTmdbReviewsDTO(TvShowResponseDTO tvShow, List<TmdbReviewDTO> tmdbReviews, int tmdbPage,
+            int tmdbTotalPages) {
         this.tvShow = tvShow;
         this.tmdbReviews = tmdbReviews;
         this.tmdbPage = tmdbPage;
@@ -68,4 +69,3 @@ public class TvShowWithTmdbReviewsDTO {
         return tmdbTotalPages;
     }
 }
-

@@ -25,7 +25,7 @@ public class ReviewSummaryDTO {
     /**
      * Instantiates a new Review summary dto.
      */
-// Constructors
+    // Constructors
     public ReviewSummaryDTO() {
     }
 
@@ -43,9 +43,9 @@ public class ReviewSummaryDTO {
      * @param updatedAt         the updated at
      */
     public ReviewSummaryDTO(Long reviewId, String contentType, Long contentId,
-                            String contentTitle, String contentPosterPath,
-                            int rating, String comment, LocalDateTime createdAt,
-                            LocalDateTime updatedAt) {
+            String contentTitle, String contentPosterPath,
+            int rating, String comment, LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
         this.reviewId = reviewId;
         this.contentType = contentType;
         this.contentId = contentId;
@@ -62,7 +62,7 @@ public class ReviewSummaryDTO {
      *
      * @return the review id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getReviewId() {
         return reviewId;
     }

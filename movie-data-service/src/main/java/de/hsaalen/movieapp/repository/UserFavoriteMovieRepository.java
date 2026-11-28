@@ -12,7 +12,6 @@ import de.hsaalen.movieapp.model.Users;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +19,6 @@ import java.util.Optional;
 /**
  * The interface User favorite movie repository.
  */
-@Repository
 public interface UserFavoriteMovieRepository extends JpaRepository<UserFavoriteMovie, Long> {
 
     /**
@@ -33,7 +31,8 @@ public interface UserFavoriteMovieRepository extends JpaRepository<UserFavoriteM
     Optional<UserFavoriteMovie> findByUserAndMovie(Users user, Movie movie);
 
     /**
-     * Find all favorite movies for a user, ordered by favorited date (most recent first).
+     * Find all favorite movies for a user, ordered by favorited date (most recent
+     * first).
      *
      * @param user the user
      * @return the list

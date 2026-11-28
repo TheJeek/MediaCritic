@@ -168,4 +168,4 @@ public abstract class BaseReview {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-} 
+}

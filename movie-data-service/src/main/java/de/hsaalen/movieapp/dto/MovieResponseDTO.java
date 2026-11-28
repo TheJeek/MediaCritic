@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * The type Movie response dto.
  */
@@ -48,9 +50,10 @@ public class MovieResponseDTO {
      * @param createdAt   the created at
      * @param reviews     the reviews
      */
-    public MovieResponseDTO(Long id, Long tmdbId, String title, String overview, Double popularity, List<Genre> genres, String posterPath,
-                            String releaseDate, Double voteAverage, Integer voteCount,
-                            LocalDateTime createdAt, List<CustomReviewDTO> reviews) {
+    public MovieResponseDTO(Long id, Long tmdbId, String title, String overview, Double popularity, List<Genre> genres,
+            String posterPath,
+            String releaseDate, Double voteAverage, Integer voteCount,
+            LocalDateTime createdAt, List<CustomReviewDTO> reviews) {
         this.id = id;
         this.tmdbId = tmdbId;
         this.title = title;
@@ -64,7 +67,8 @@ public class MovieResponseDTO {
         this.createdAt = createdAt;
         this.reviews = reviews;
         this.averageRating = reviews.stream()
-                .mapToInt(CustomReviewDTO::getRating)
+                .filter(review -> review != null)
+                .mapToInt((@NonNull CustomReviewDTO review) -> review.getRating())
                 .average()
                 .orElse(0.0);
         this.tmdbAverageRating = 0.0; // No TMDB reviews in this constructor
@@ -87,9 +91,10 @@ public class MovieResponseDTO {
      * @param reviews     the reviews
      * @param tmdbReviews the tmdb reviews
      */
-    public MovieResponseDTO(Long id, Long tmdbId, String title, String overview, Double popularity, List<Genre> genres, String posterPath,
-                            String releaseDate, Double voteAverage, Integer voteCount,
-                            LocalDateTime createdAt, List<CustomReviewDTO> reviews, List<TmdbReviewDTO> tmdbReviews) {
+    public MovieResponseDTO(Long id, Long tmdbId, String title, String overview, Double popularity, List<Genre> genres,
+            String posterPath,
+            String releaseDate, Double voteAverage, Integer voteCount,
+            LocalDateTime createdAt, List<CustomReviewDTO> reviews, List<TmdbReviewDTO> tmdbReviews) {
         this.id = id;
         this.tmdbId = tmdbId;
         this.title = title;
@@ -105,7 +110,7 @@ public class MovieResponseDTO {
 
         // Calculate separate averages for site and TMDB reviews
         this.averageRating = reviews.stream()
-                .mapToInt(CustomReviewDTO::getRating)
+                .mapToInt((@NonNull CustomReviewDTO review) -> review.getRating())
                 .average()
                 .orElse(0.0);
 
@@ -123,16 +128,19 @@ public class MovieResponseDTO {
      * @return the movie response dto
      */
     public static MovieResponseDTO fromEntity(de.hsaalen.movieapp.model.Movie movie) {
-        if (movie == null) return null;
+        if (movie == null)
+            return null;
         List<CustomReviewDTO> reviewDTOs = movie.getReviews()
                 .stream()
                 .map(CustomReviewDTO::fromEntity)
                 .collect(Collectors.toList());
 
-        // Crucial: Ensure user proxies within reviews are handled if not using Hibernate module
+        // Crucial: Ensure user proxies within reviews are handled if not using
+        // Hibernate module
         // or if ReviewInMovieDTO.fromEntity doesn't fully resolve them.
         // With Hibernate6Module and LAZY fetching, this should be okay.
-        // The `review.getUser().getUsername()` in `ReviewInMovieDTO` will initialize the User proxy.
+        // The `review.getUser().getUsername()` in `ReviewInMovieDTO` will initialize
+        // the User proxy.
 
         MovieResponseDTO dto = new MovieResponseDTO(
                 movie.getId(),
@@ -146,8 +154,7 @@ public class MovieResponseDTO {
                 movie.getVoteAverage(),
                 movie.getVoteCount(),
                 movie.getCreatedAt(),
-                reviewDTOs
-        );
+                reviewDTOs);
 
         // Set TMDB rating from the movie's voteAverage
         dto.setTmdbAverageRating(movie.getVoteAverage());
@@ -162,9 +169,12 @@ public class MovieResponseDTO {
      * @param tmdbReviews the tmdb reviews
      * @return the movie response dto
      */
-    public static MovieResponseDTO fromEntityWithTmdbReviews(de.hsaalen.movieapp.model.Movie movie, List<TmdbReviewDTO> tmdbReviews) {
-        if (movie == null) return null;
-        List<CustomReviewDTO> reviewDTOs = movie.getReviews() // Accessing this will trigger lazy load if not already loaded
+    public static MovieResponseDTO fromEntityWithTmdbReviews(de.hsaalen.movieapp.model.Movie movie,
+            List<TmdbReviewDTO> tmdbReviews) {
+        if (movie == null)
+            return null;
+        List<CustomReviewDTO> reviewDTOs = movie.getReviews() // Accessing this will trigger lazy load if not already
+                                                              // loaded
                 .stream()
                 .map(CustomReviewDTO::fromEntity)
                 .collect(Collectors.toList());
@@ -182,8 +192,7 @@ public class MovieResponseDTO {
                 movie.getVoteCount(),
                 movie.getCreatedAt(),
                 reviewDTOs,
-                tmdbReviews
-        );
+                tmdbReviews);
     }
 
     /**
@@ -191,7 +200,7 @@ public class MovieResponseDTO {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

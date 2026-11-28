@@ -10,6 +10,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
@@ -49,7 +51,7 @@ public class JwtUtil {
      * @return the string
      */
     public String extractUsername(String token) {
-        return extractClaim(token, Claims::getSubject);
+        return extractClaim(token, (@NonNull Claims claims) -> claims.getSubject());
     }
 
     /**
@@ -59,7 +61,7 @@ public class JwtUtil {
      * @return the date
      */
     public Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
+        return extractClaim(token, (@NonNull Claims claim) -> claim.getExpiration());
     }
 
     /**

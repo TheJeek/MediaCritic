@@ -23,4 +23,3 @@ public interface TvShowRepository extends JpaRepository<TvShow, Long> {
      */
     Optional<TvShow> findByTmdbId(Long movieTmdbId);
 }
-

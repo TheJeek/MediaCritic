@@ -16,7 +16,6 @@ public class Genre {
     private long id;
     private String name;
 
-
     /**
      * Instantiates a new Genre.
      *
@@ -39,7 +38,7 @@ public class Genre {
      *
      * @return the id
      */
-// Getters and setters
+    // Getters and setters
     public long getId() {
         return id;
     }

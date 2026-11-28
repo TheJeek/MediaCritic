@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.reactive.function.client.WebClient;
 
 /**
  * REST controller for handling unified search endpoints.
@@ -24,6 +24,16 @@ public class SearchController {
 
     @Value("${tmdb.service.url:http://tmdb-integration-service:8001/api/tmdb}")
     private String tmdbServiceUrl;
+    private WebClient webClient;
+
+    /**
+     * Instantiates a new Search controller.
+     *
+     * @param webclient the web client
+     */
+    public SearchController(WebClient webclient) {
+        this.webClient = webclient;
+    }
 
     /**
      * Performs a multi-search across movies, TV shows, and people
@@ -47,8 +57,10 @@ public class SearchController {
             String targetUrl = builder.toUriString();
             System.out.println("SearchController: Making request to: " + targetUrl);
 
-            RestTemplate restTemplate = new RestTemplate();
-            String result = restTemplate.getForObject(targetUrl, String.class);
+            String result = webClient.get()
+                    .uri(targetUrl)
+                    .exchangeToMono(response -> response.bodyToMono(String.class))
+                    .block();
 
             System.out.println("SearchController: Received response length: " + (result != null ? result.length() : 0));
             if (result != null && result.length() > 100) {

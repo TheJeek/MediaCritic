@@ -36,7 +36,7 @@ public class UserFavoriteMovie {
     /**
      * Instantiates a new User favorite movie.
      */
-// Constructors
+    // Constructors
     public UserFavoriteMovie() {
     }
 
@@ -58,7 +58,7 @@ public class UserFavoriteMovie {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

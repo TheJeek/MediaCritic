@@ -12,7 +12,6 @@ import de.hsaalen.movieapp.model.Users;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +19,6 @@ import java.util.Optional;
 /**
  * The interface User watched movie repository.
  */
-@Repository
 public interface UserWatchedMovieRepository extends JpaRepository<UserWatchedMovie, Long> {
 
     /**
@@ -33,7 +31,8 @@ public interface UserWatchedMovieRepository extends JpaRepository<UserWatchedMov
     Optional<UserWatchedMovie> findByUserAndMovie(Users user, Movie movie);
 
     /**
-     * Find all watched movies for a user, ordered by watched date (most recent first).
+     * Find all watched movies for a user, ordered by watched date (most recent
+     * first).
      *
      * @param user the user
      * @return the list

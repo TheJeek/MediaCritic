@@ -43,8 +43,8 @@ public class ReviewResponseDTO {
      * @param movieTmdbId the movie tmdb id
      */
     public ReviewResponseDTO(Long id, String comment, Integer rating,
-                             LocalDateTime createdAt, LocalDateTime updatedAt,
-                             String username, Long movieId, Long movieTmdbId) {
+            LocalDateTime createdAt, LocalDateTime updatedAt,
+            String username, Long movieId, Long movieTmdbId) {
         this.id = id;
         this.comment = comment;
         this.rating = rating;
@@ -61,7 +61,7 @@ public class ReviewResponseDTO {
      * @param review the review
      * @return the review response dto
      */
-// Static factory method from MovieReview entity (recommended)
+    // Static factory method from MovieReview entity (recommended)
     public static ReviewResponseDTO fromEntity(de.hsaalen.movieapp.model.MovieReview review) {
         return new ReviewResponseDTO(
                 review.getId(),
@@ -81,7 +81,7 @@ public class ReviewResponseDTO {
      * @param review the review
      * @return the review response dto
      */
-// Static factory method from MovieReview entity (recommended)
+    // Static factory method from MovieReview entity (recommended)
     public static ReviewResponseDTO fromEntity(de.hsaalen.movieapp.model.TvShowReview review) {
         return new ReviewResponseDTO(
                 review.getId(),
@@ -100,7 +100,7 @@ public class ReviewResponseDTO {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -239,4 +239,4 @@ public class ReviewResponseDTO {
     public void setMovieTmdbId(Long movieTmdbId) {
         this.movieTmdbId = movieTmdbId;
     }
-} 
+}

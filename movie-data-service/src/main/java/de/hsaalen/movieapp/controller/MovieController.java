@@ -11,7 +11,6 @@ import de.hsaalen.movieapp.model.Movie;
 import de.hsaalen.movieapp.service.MovieService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,7 +37,6 @@ public class MovieController {
      *
      * @param movieService The service to handle movie business logic
      */
-    @Autowired
     public MovieController(MovieService movieService) {
         this.movieService = movieService;
     }
@@ -51,7 +49,7 @@ public class MovieController {
     @GetMapping("/popular")
     public ResponseEntity<List<MovieResponseDTO>> getPopularMovies() {
         try {
-            //Fetching popular movies with TMDB reviews for better rating calculation
+            // Fetching popular movies with TMDB reviews for better rating calculation
             List<Movie> movies = movieService.getPopularMovies();
             List<MovieResponseDTO> movieDTOs = movies.stream()
                     .map(movie -> MovieResponseDTO.fromEntity(movie))
@@ -84,7 +82,8 @@ public class MovieController {
     }
 
     /**
-     * Retrieves a specific movie by its ID in the local database, does not contain tmdb reviews.
+     * Retrieves a specific movie by its ID in the local database, does not contain
+     * tmdb reviews.
      *
      * @param movieId The ID of the movie to retrieve
      * @return ResponseEntity containing the movie if found, or not found status
@@ -131,15 +130,15 @@ public class MovieController {
             TmdbReviewPageDTO reviewPage = movieService.fetchTmdbReviews(movieId, page);
 
             if (reviewPage.getResults().isEmpty() && page > reviewPage.getTotalPages()) {
-                logger.warn("Page number {} exceeds TMDB total pages {} for movie {}", page, reviewPage.getTotalPages(), movieId);
+                logger.warn("Page number {} exceeds TMDB total pages {} for movie {}", page, reviewPage.getTotalPages(),
+                        movieId);
             }
 
             MovieWithTmdbReviewsDTO response = new MovieWithTmdbReviewsDTO(
                     movieDto,
                     reviewPage.getResults(),
                     reviewPage.getPage(),
-                    reviewPage.getTotalPages()
-            );
+                    reviewPage.getTotalPages());
             return ResponseEntity.ok(response);
         } catch (NumberFormatException e) {
             logger.warn("Invalid movie ID format: {}", movieId);
@@ -159,7 +158,8 @@ public class MovieController {
      * @param language     the language
      * @param region       the region
      * @param year         the year
-     * @return ResponseEntity containing a list movies matching the query string from the TMDB API
+     * @return ResponseEntity containing a list movies matching the query string
+     *         from the TMDB API
      */
     @GetMapping("/search")
     public ResponseEntity<List<MovieResponseDTO>> searchMovies(
@@ -175,7 +175,8 @@ public class MovieController {
                 return ResponseEntity.badRequest().build();
             }
 
-            List<MovieResponseDTO> searchResults = movieService.searchMovies(query.trim(), page, includeAdult, language, region, year)
+            List<MovieResponseDTO> searchResults = movieService
+                    .searchMovies(query.trim(), page, includeAdult, language, region, year)
                     .stream()
                     .map(MovieResponseDTO::fromEntity)
                     .collect(Collectors.toList());
@@ -194,8 +195,7 @@ public class MovieController {
      */
     @GetMapping("/top-rated")
     public ResponseEntity<List<MovieResponseDTO>> getTopRatedMovies(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<MovieResponseDTO> searchResults = movieService.getTopRatedMovies(page)
                     .stream()
@@ -216,8 +216,7 @@ public class MovieController {
      */
     @GetMapping("/now-playing")
     public ResponseEntity<List<MovieResponseDTO>> getNowPlayingMovies(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<MovieResponseDTO> searchResults = movieService.getNowPlayingMovies(page)
                     .stream()
@@ -238,8 +237,7 @@ public class MovieController {
      */
     @GetMapping("/upcoming")
     public ResponseEntity<List<MovieResponseDTO>> getUpcomingMovies(
-            @RequestParam(required = false) Integer page
-    ) {
+            @RequestParam(required = false) Integer page) {
         try {
             List<MovieResponseDTO> searchResults = movieService.getUpcomingMovies(page)
                     .stream()

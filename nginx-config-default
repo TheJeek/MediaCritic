@@ -2,7 +2,7 @@
 # BWCloud is crashing with too many deployed containers (probably out of RAM so the observability routes are redundant)
 server {
         listen 80;
-        server_name 193.197.231.233;
+        server_name jeek.abrdns.com;
 
         location /api/ {
                 proxy_pass http://localhost:8080;

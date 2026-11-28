@@ -9,11 +9,13 @@ package de.hsaalen.movieapp.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.hsaalen.movieapp.dto.PersonDTO;
-import org.springframework.beans.factory.annotation.Autowired;
+import reactor.core.publisher.Mono;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,19 +29,47 @@ import java.util.Optional;
 public class PersonService {
 
     private final ObjectMapper objectMapper;
-    private final RestTemplate restTemplate;
+    private final WebClient webClient;
     private final String tmdbUrlPrefix = "http://tmdb-integration-service:8001/api/";
 
     /**
      * Instantiates a new Person service.
      *
      * @param objectMapper the object mapper
-     * @param restTemplate the rest template
+     * @param webclient    the web client
      */
-    @Autowired
-    public PersonService(ObjectMapper objectMapper, RestTemplate restTemplate) {
+    public PersonService(ObjectMapper objectMapper, WebClient webclient) {
         this.objectMapper = objectMapper;
-        this.restTemplate = restTemplate;
+        this.webClient = webclient;
+    }
+
+    /**
+     * Helper method that encapsulates WebClient calls with proper error handling
+     * 
+     * @param url The URL to fetch data from
+     * @return Mono<String> with the response body as string
+     */
+    private String useWebClient(String url) {
+        return webClient.get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(String.class)
+                .switchIfEmpty(Mono.error(
+                        new RuntimeException("Empty response from " + url)))
+                .doOnError(error -> System.err.println("WebClient error for URL " + url + ": " + error.getMessage()))
+                .onErrorMap(ex -> {
+                    if (ex instanceof WebClientResponseException webEx) {
+                        return new RuntimeException(
+                                "Failed to fetch from " + url
+                                        + " (HTTP " + webEx.getStatusCode().value() + "): "
+                                        + webEx.getMessage(),
+                                ex);
+                    }
+
+                    return new RuntimeException(
+                            "Failed to fetch from " + url + ": " + ex.getMessage(), ex);
+                })
+                .block();
     }
 
     /**
@@ -53,14 +83,13 @@ public class PersonService {
     public List<PersonDTO> searchPerson(String query, Integer page) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/person/search")
+                    .fromUriString(tmdbUrlPrefix + "tmdb/person/search")
                     .queryParam("query", query)
                     .queryParamIfPresent("page", Optional.ofNullable(page))
                     .build()
                     .toUriString();
 
-            RestTemplate restTemplate = new RestTemplate();
-            String searchedPersonJSON = restTemplate.getForObject(url, String.class);
+            String searchedPersonJSON = useWebClient(url);
 
             JsonNode rootNode = objectMapper.readTree(searchedPersonJSON);
             JsonNode resultsNode = rootNode.path("results");
@@ -74,8 +103,7 @@ public class PersonService {
                             personNode.path("adult").asBoolean(),
                             personNode.path("profile_path").asText(),
                             personNode.path("popularity").asDouble(),
-                            personNode.path("known_for_department").asText()
-                    );
+                            personNode.path("known_for_department").asText());
                     peopleFromTmdb.add(person);
                 }
             }
@@ -95,12 +123,11 @@ public class PersonService {
     public PersonDTO getPerson(Long personId) {
         try {
             String url = UriComponentsBuilder
-                    .fromHttpUrl(tmdbUrlPrefix + "tmdb/person/" + personId)
+                    .fromUriString(tmdbUrlPrefix + "tmdb/person/" + personId)
                     .build()
                     .toUriString();
 
-            RestTemplate restTemplate = new RestTemplate();
-            String personJSON = restTemplate.getForObject(url, String.class);
+            String personJSON = useWebClient(url);
 
             JsonNode rootNode = objectMapper.readTree(personJSON);
 
@@ -110,8 +137,7 @@ public class PersonService {
                     rootNode.path("adult").asBoolean(),
                     rootNode.path("profile_path").asText(),
                     rootNode.path("popularity").asDouble(),
-                    rootNode.path("known_for_department").asText()
-            );
+                    rootNode.path("known_for_department").asText());
 
             return person;
         } catch (IOException e) {

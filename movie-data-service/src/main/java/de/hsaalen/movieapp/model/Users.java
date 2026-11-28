@@ -41,44 +41,28 @@ public class Users {
      * The list of movies marked as favorites by the user.
      */
     @ManyToMany
-    @JoinTable(
-            name = "user_favorite_movies",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "movie_id")
-    )
+    @JoinTable(name = "user_favorite_movies", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "movie_id"))
     private List<Movie> favoriteMovies = new ArrayList<>();
 
     /**
      * The list of TV shows marked as favorites by the user.
      */
     @ManyToMany
-    @JoinTable(
-            name = "user_favorite_tvshows",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "tvshow_id")
-    )
+    @JoinTable(name = "user_favorite_tvshows", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "tvshow_id"))
     private List<TvShow> favoriteTvShows = new ArrayList<>();
 
     /**
      * The list of movies the user has watched.
      */
     @ManyToMany
-    @JoinTable(
-            name = "user_watched_movies",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "movie_id")
-    )
+    @JoinTable(name = "user_watched_movies", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "movie_id"))
     private List<Movie> watchedMovies = new ArrayList<>();
 
     /**
      * The list of TV shows the user has watched.
      */
     @ManyToMany
-    @JoinTable(
-            name = "user_watched_tvshows",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "tvshow_id")
-    )
+    @JoinTable(name = "user_watched_tvshows", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "tvshow_id"))
     private List<TvShow> watchedTvShows = new ArrayList<>();
 
     /**

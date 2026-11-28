@@ -10,6 +10,8 @@ package de.hsaalen.movieapp.service;
 import de.hsaalen.movieapp.dto.*;
 import de.hsaalen.movieapp.model.*;
 import de.hsaalen.movieapp.repository.*;
+
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -49,10 +51,10 @@ public class UserService {
      * @param userFavoriteTvShowRepository the user favorite tv show repository
      */
     public UserService(UserRepository userRepository, MovieService movieService, TvShowService tvShowService,
-                       PasswordEncoder passwordEncoder, UserWatchedMovieRepository userWatchedMovieRepository,
-                       UserWatchedTvShowRepository userWatchedTvShowRepository,
-                       UserFavoriteMovieRepository userFavoriteMovieRepository,
-                       UserFavoriteTvShowRepository userFavoriteTvShowRepository) {
+            PasswordEncoder passwordEncoder, UserWatchedMovieRepository userWatchedMovieRepository,
+            UserWatchedTvShowRepository userWatchedTvShowRepository,
+            UserFavoriteMovieRepository userFavoriteMovieRepository,
+            UserFavoriteTvShowRepository userFavoriteTvShowRepository) {
         this.userRepository = userRepository;
         this.movieService = movieService;
         this.tvShowService = tvShowService;
@@ -238,7 +240,8 @@ public class UserService {
                 Movie movie = movieOpt.get();
 
                 // Check if already favorited
-                Optional<UserFavoriteMovie> existingFavorite = userFavoriteMovieRepository.findByUserAndMovie(user, movie);
+                Optional<UserFavoriteMovie> existingFavorite = userFavoriteMovieRepository.findByUserAndMovie(user,
+                        movie);
                 if (existingFavorite.isPresent()) {
                     return true; // Already favorited
                 }
@@ -431,7 +434,8 @@ public class UserService {
             Optional<TvShow> tvShowOpt = tvShowService.getTvShowByTmdbId(tvShowId);
             if (tvShowOpt.isPresent()) {
                 TvShow tvShow = tvShowOpt.get();
-                Optional<UserFavoriteTvShow> favoriteEntry = userFavoriteTvShowRepository.findByUserAndTvShow(user, tvShow);
+                Optional<UserFavoriteTvShow> favoriteEntry = userFavoriteTvShowRepository.findByUserAndTvShow(user,
+                        tvShow);
                 if (favoriteEntry.isPresent()) {
                     userFavoriteTvShowRepository.delete(favoriteEntry.get());
                     return true;
@@ -480,14 +484,16 @@ public class UserService {
 
         // Set favorite lists with timestamps (with fallback)
         try {
-            List<UserFavoriteMovie> favoriteMoviesWithTimestamps = userFavoriteMovieRepository.findByUserOrderByFavoritedAtDesc(user);
+            List<UserFavoriteMovie> favoriteMoviesWithTimestamps = userFavoriteMovieRepository
+                    .findByUserOrderByFavoritedAtDesc(user);
             List<FavoriteMovieDTO> favoriteMovieDTOs = favoriteMoviesWithTimestamps.stream()
                     .map(ufm -> new FavoriteMovieDTO(ufm.getMovie(),
                             ufm.getFavoritedAt() != null ? ufm.getFavoritedAt() : LocalDateTime.now().minusDays(30)))
                     .collect(Collectors.toList());
             profile.setFavoriteMovies(favoriteMovieDTOs);
         } catch (Exception e) {
-            System.err.println("Error fetching favorite movies with timestamps, falling back to basic list: " + e.getMessage());
+            System.err.println(
+                    "Error fetching favorite movies with timestamps, falling back to basic list: " + e.getMessage());
             // Fallback to basic movie list without timestamps
             List<FavoriteMovieDTO> fallbackMovies = user.getFavoriteMovies().stream()
                     .map(movie -> new FavoriteMovieDTO(movie, LocalDateTime.now().minusDays(30)))
@@ -496,14 +502,16 @@ public class UserService {
         }
 
         try {
-            List<UserFavoriteTvShow> favoriteTvShowsWithTimestamps = userFavoriteTvShowRepository.findByUserOrderByFavoritedAtDesc(user);
+            List<UserFavoriteTvShow> favoriteTvShowsWithTimestamps = userFavoriteTvShowRepository
+                    .findByUserOrderByFavoritedAtDesc(user);
             List<FavoriteTvShowDTO> favoriteTvShowDTOs = favoriteTvShowsWithTimestamps.stream()
                     .map(uft -> new FavoriteTvShowDTO(uft.getTvShow(),
                             uft.getFavoritedAt() != null ? uft.getFavoritedAt() : LocalDateTime.now().minusDays(30)))
                     .collect(Collectors.toList());
             profile.setFavoriteTvShows(favoriteTvShowDTOs);
         } catch (Exception e) {
-            System.err.println("Error fetching favorite TV shows with timestamps, falling back to basic list: " + e.getMessage());
+            System.err.println(
+                    "Error fetching favorite TV shows with timestamps, falling back to basic list: " + e.getMessage());
             // Fallback to basic TV show list without timestamps
             List<FavoriteTvShowDTO> fallbackTvShows = user.getFavoriteTvShows().stream()
                     .map(tvShow -> new FavoriteTvShowDTO(tvShow, LocalDateTime.now().minusDays(30)))
@@ -513,14 +521,16 @@ public class UserService {
 
         // Set watched lists with timestamps (with fallback)
         try {
-            List<UserWatchedMovie> watchedMoviesWithTimestamps = userWatchedMovieRepository.findByUserOrderByWatchedAtDesc(user);
+            List<UserWatchedMovie> watchedMoviesWithTimestamps = userWatchedMovieRepository
+                    .findByUserOrderByWatchedAtDesc(user);
             List<WatchedMovieDTO> watchedMovieDTOs = watchedMoviesWithTimestamps.stream()
                     .map(uwm -> new WatchedMovieDTO(uwm.getMovie(),
                             uwm.getWatchedAt() != null ? uwm.getWatchedAt() : LocalDateTime.now().minusDays(30)))
                     .collect(Collectors.toList());
             profile.setWatchedMovies(watchedMovieDTOs);
         } catch (Exception e) {
-            System.err.println("Error fetching watched movies with timestamps, falling back to basic list: " + e.getMessage());
+            System.err.println(
+                    "Error fetching watched movies with timestamps, falling back to basic list: " + e.getMessage());
             // Fallback to basic movie list without timestamps
             List<WatchedMovieDTO> fallbackMovies = user.getWatchedMovies().stream()
                     .map(movie -> new WatchedMovieDTO(movie, LocalDateTime.now().minusDays(30)))
@@ -529,14 +539,16 @@ public class UserService {
         }
 
         try {
-            List<UserWatchedTvShow> watchedTvShowsWithTimestamps = userWatchedTvShowRepository.findByUserOrderByWatchedAtDesc(user);
+            List<UserWatchedTvShow> watchedTvShowsWithTimestamps = userWatchedTvShowRepository
+                    .findByUserOrderByWatchedAtDesc(user);
             List<WatchedTvShowDTO> watchedTvShowDTOs = watchedTvShowsWithTimestamps.stream()
                     .map(uwt -> new WatchedTvShowDTO(uwt.getTvShow(),
                             uwt.getWatchedAt() != null ? uwt.getWatchedAt() : LocalDateTime.now().minusDays(30)))
                     .collect(Collectors.toList());
             profile.setWatchedTvShows(watchedTvShowDTOs);
         } catch (Exception e) {
-            System.err.println("Error fetching watched TV shows with timestamps, falling back to basic list: " + e.getMessage());
+            System.err.println(
+                    "Error fetching watched TV shows with timestamps, falling back to basic list: " + e.getMessage());
             // Fallback to basic TV show list without timestamps
             List<WatchedTvShowDTO> fallbackTvShows = user.getWatchedTvShows().stream()
                     .map(tvShow -> new WatchedTvShowDTO(tvShow, LocalDateTime.now().minusDays(30)))
@@ -567,7 +579,7 @@ public class UserService {
         // Calculate average ratings
         if (!movieReviews.isEmpty()) {
             double avgMovieRating = movieReviews.stream()
-                    .mapToInt(MovieReview::getRating)
+                    .mapToInt(((@NonNull MovieReview movieReview) -> movieReview.getRating()))
                     .average()
                     .orElse(0.0);
             profile.setAverageMovieRating(avgMovieRating);
@@ -575,7 +587,7 @@ public class UserService {
 
         if (!tvShowReviews.isEmpty()) {
             double avgTvRating = tvShowReviews.stream()
-                    .mapToInt(TvShowReview::getRating)
+                    .mapToInt(((@NonNull TvShowReview tvShowReview) -> tvShowReview.getRating()))
                     .average()
                     .orElse(0.0);
             profile.setAverageTvShowRating(avgTvRating);
@@ -653,8 +665,7 @@ public class UserService {
                 review.getRating(),
                 review.getComment(),
                 review.getCreatedAt(),
-                review.getUpdatedAt()
-        );
+                review.getUpdatedAt());
     }
 
     private ReviewSummaryDTO convertTvReviewToSummary(TvShowReview review) {
@@ -667,8 +678,6 @@ public class UserService {
                 review.getRating(),
                 review.getComment(),
                 review.getCreatedAt(),
-                review.getUpdatedAt()
-        );
+                review.getUpdatedAt());
     }
 }
-

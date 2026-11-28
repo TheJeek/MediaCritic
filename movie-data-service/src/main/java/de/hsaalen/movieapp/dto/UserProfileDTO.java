@@ -37,7 +37,7 @@ public class UserProfileDTO {
     /**
      * Instantiates a new User profile dto.
      */
-// Constructors
+    // Constructors
     public UserProfileDTO() {
     }
 
@@ -59,7 +59,7 @@ public class UserProfileDTO {
      *
      * @return the id
      */
-// Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }

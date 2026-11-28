@@ -12,7 +12,6 @@ import de.hsaalen.movieapp.model.Users;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +19,6 @@ import java.util.Optional;
 /**
  * The interface User watched tv show repository.
  */
-@Repository
 public interface UserWatchedTvShowRepository extends JpaRepository<UserWatchedTvShow, Long> {
 
     /**
@@ -33,7 +31,8 @@ public interface UserWatchedTvShowRepository extends JpaRepository<UserWatchedTv
     Optional<UserWatchedTvShow> findByUserAndTvShow(Users user, TvShow tvShow);
 
     /**
-     * Find all watched TV shows for a user, ordered by watched date (most recent first).
+     * Find all watched TV shows for a user, ordered by watched date (most recent
+     * first).
      *
      * @param user the user
      * @return the list

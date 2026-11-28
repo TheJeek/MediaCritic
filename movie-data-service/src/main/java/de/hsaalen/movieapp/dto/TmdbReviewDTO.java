@@ -43,7 +43,8 @@ public class TmdbReviewDTO {
      * @param url           the url
      * @param authorDetails the author details
      */
-    public TmdbReviewDTO(String id, String author, String content, String createdAt, String updatedAt, String url, AuthorDetails authorDetails) {
+    public TmdbReviewDTO(String id, String author, String content, String createdAt, String updatedAt, String url,
+            AuthorDetails authorDetails) {
         this.id = id;
         this.author = author;
         this.content = content;
@@ -283,4 +284,3 @@ public class TmdbReviewDTO {
         }
     }
 }
-
