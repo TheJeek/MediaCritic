@@ -3,7 +3,6 @@
     "jsx": "react-jsx",
     "module": "esnext",
     "target": "esnext",
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

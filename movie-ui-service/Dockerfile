@@ -22,8 +22,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Set build-time environment variables
-ARG VITE_API_URL=http://193.197.231.233
-ARG VITE_TMDB_URL=http://193.197.231.233
+ARG VITE_API_URL=https://jeek.abrdns.com
+ARG VITE_TMDB_URL=https://jeek.abrdns.com
 ARG VITE_APP_ENV=production
 
 ENV VITE_API_URL=$VITE_API_URL
