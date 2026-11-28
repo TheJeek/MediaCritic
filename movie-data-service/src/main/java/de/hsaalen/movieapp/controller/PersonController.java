@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * Provides endpoints for retrieving person information.
  */
 @RestController
-@RequestMapping("/api/person")
+@RequestMapping("/mediacritic/api/person")
 public class PersonController {
 
     private static final Logger logger = LoggerFactory.getLogger(PersonController.class);

@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * Provides endpoints for retrieving movie information and managing reviews.
  */
 @RestController
-@RequestMapping("/api/movie")
+@RequestMapping("/mediacritic/api/movie")
 public class MovieController {
 
     private static final Logger logger = LoggerFactory.getLogger(MovieController.class);

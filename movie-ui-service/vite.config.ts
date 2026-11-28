@@ -22,6 +22,7 @@ console.log("VITE_APP_ENV:", process.env.VITE_APP_ENV);
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  base: '/mediacritic/',
   esbuild: {
     drop: [],
   },

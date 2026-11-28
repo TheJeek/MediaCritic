@@ -46,20 +46,11 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/movie/**").permitAll()
-                        .requestMatchers("/api/tv/**").permitAll()
-                        .requestMatchers("/api/tmdb/**").permitAll()
-                        .requestMatchers("/api/search/**").permitAll()
-                        .requestMatchers("/api/users/profile/**").permitAll()
-                        .requestMatchers("/api/users/favorite/**").permitAll()
-                        .requestMatchers("/api/users/watched/**").permitAll()
-                        .requestMatchers("/actuator/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/person/**").permitAll()
+                        .requestMatchers("/mediacritic/api/**").permitAll()
                         .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html")
+                                "/mediacritic/swagger-ui/**",
+                                "/mediacritic/v3/api-docs/**",
+                                "/mediacritic/swagger-ui.html")
                         .permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -77,7 +68,7 @@ public class SecurityConfig {
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:3000", "https://cdc.electressic.org", "http://cdc.electressic.org"));
+                Arrays.asList("http://localhost:3000", "https://jeek.abrdns.com"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);

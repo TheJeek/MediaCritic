@@ -19,7 +19,7 @@ import org.springframework.web.reactive.function.client.WebClient;
  * REST controller for handling unified search endpoints.
  */
 @RestController
-@RequestMapping("/api/search")
+@RequestMapping("/mediacritic/api/search")
 public class SearchController {
 
     @Value("${tmdb.service.url:http://tmdb-integration-service:8001/api/tmdb}")

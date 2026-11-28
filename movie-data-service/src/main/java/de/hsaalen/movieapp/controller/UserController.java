@@ -21,7 +21,7 @@ import java.util.Map;
  * Currently provides functionality for user authentication.
  */
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/mediacritic/api/users")
 public class UserController {
 
     private final UserService userService;

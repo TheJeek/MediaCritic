@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * Provides endpoints for retrieving TvShow information and managing reviews.
  */
 @RestController
-@RequestMapping("/api/tv")
+@RequestMapping("/mediacritic/api/tv")
 public class TvShowController {
 
     private static final Logger logger = LoggerFactory.getLogger(TvShowController.class);
