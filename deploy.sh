@@ -20,7 +20,7 @@ echo "Waiting for database to be ready..."
 sleep 5
 
 echo "Restarting services..."
-docker-compose up --build -d movie-data-service tmdb-integration-service movie-ui-service prometheus grafana jaeger
+docker-compose up --build -d movie-data-service tmdb-integration-service movie-ui-service prometheus grafana jaeger postgres-exporter nginx-exporter
 
 echo "Pruning dangling images"
 docker image prune -f

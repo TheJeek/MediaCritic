@@ -47,6 +47,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/mediacritic/api/**").permitAll()
+			.requestMatchers("/actuator/health",
+					"/actuator/prometheus").permitAll()
                         .requestMatchers(
                                 "/mediacritic/swagger-ui/**",
                                 "/mediacritic/v3/api-docs/**",

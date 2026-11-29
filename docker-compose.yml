@@ -36,9 +36,11 @@ services:
       context: ./movie-ui-service
       dockerfile: Dockerfile
     ports:
-      - "3000:80"
+      - "3002:80"
     depends_on:
       - movie-data-service
+    networks:
+      - observability
     restart: unless-stopped
 
   movie-ui-dev:
@@ -59,17 +61,32 @@ services:
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     networks:
       - movieapp-network
+      - observability
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U test -d movieapp_db" ]
       interval: 5s
       timeout: 5s
       retries: 5
     restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: postgresql://test:test@movieapp-postgresdb-1:5432/movieapp_db?sslmode=disable
+    command:
+      - --collector.postmaster
+    ports:
+      - "127.0.0.1:9187:9187"
+    networks:
+      - observability
+    depends_on:
+      - postgresdb
 
   pgadmin:
     image: dpage/pgadmin4
@@ -82,17 +99,24 @@ services:
     depends_on:
       - postgresdb
     networks:
-      - movieapp-network
+      - observability
 
   prometheus:
     image: prom/prometheus
     container_name: prometheus
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     networks:
       - observability
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.external-url=https://jeek.abrdns.com/mediacritic/prometheus/
+      - --web.route-prefix=/
+      - --web.enable-lifecycle
     restart: unless-stopped
 
   grafana:
@@ -100,6 +124,11 @@ services:
     container_name: grafana
     ports:
       - "3001:3000" # 3001 cause I'm using local frontend on 3000
+    environment:
+      GF_SERVER_ROOT_URL: https://jeek.abrdns.com/mediacritic/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - grafana_data:/var/lib/grafana
     depends_on:
       - prometheus
     networks:
@@ -116,6 +145,18 @@ services:
       - observability
     restart: unless-stopped
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.5.1
+    container_name: nginx-exporter
+    command:
+      - --nginx.scrape-uri=http://movie-ui-service:8080/stub_status
+    ports:
+      - "127.0.0.1:9113:9113"
+    depends_on:
+      - movie-ui-service
+    networks:
+      - observability
+
 networks:
   movieapp-network:
     driver: bridge
@@ -123,3 +164,5 @@ networks:
     driver: bridge
 volumes:
   postgres_data:
+  prometheus_data:
+  grafana_data:
