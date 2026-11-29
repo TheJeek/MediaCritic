@@ -35,7 +35,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       "/api": {
-        target: process.env.VITE_API_URL || "http://localhost:8080",
+        target: process.env.VITE_API_URL || "http://localhost:8002",
         changeOrigin: true,
         secure: false,
       },
@@ -43,7 +43,7 @@ export default defineConfig({
   },
   define: {
     "import.meta.env.VITE_API_URL": JSON.stringify(
-      process.env.VITE_API_URL || "http://localhost:8080",
+      process.env.VITE_API_URL || "http://localhost:8002",
     ),
     "import.meta.env.VITE_TMDB_URL": JSON.stringify(
       process.env.VITE_TMDB_URL || "http://localhost:8001",

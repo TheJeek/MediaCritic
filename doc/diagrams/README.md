@@ -44,8 +44,8 @@ Generated using https://github.com/swagger-api/swagger-ui
 You can also use and test the api calls if you deploy the containers, using restart-services.bat (windows) or
 deploy-local.sh (linux) and then access them via
 
-- http://localhost:8080/swagger-ui/index.html#/
-- http://localhost:8080/v3/api-docs
+- http://localhost:8002/swagger-ui/index.html#/
+- http://localhost:8002/v3/api-docs
 - http://localhost:8001/swagger-ui/index.html#/
 - http://localhost:8001/v3/api-docs
 

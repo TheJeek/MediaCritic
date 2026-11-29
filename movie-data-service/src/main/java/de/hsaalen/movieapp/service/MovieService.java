@@ -542,12 +542,12 @@ public class MovieService {
     public void cleanupDuplicateMovies() {
         List<Movie> allMovies = movieRepository.findAllWithGenres();
         Map<Long, List<Movie>> moviesByTmdbId = allMovies.stream()
-                .collect(Collectors.groupingBy((@NonNull Movie movie) -> movie.getTmdbId()));
+                .collect(Collectors.groupingBy((Movie movie) -> movie.getTmdbId()));
 
         moviesByTmdbId.forEach((tmdbId, movies) -> {
             if (movies.size() > 1) {
                 // Sort by ID and keep the first one (oldest), delete the rest
-                movies.sort(Comparator.comparing((@NonNull Movie movie) -> movie.getId()));
+                movies.sort(Comparator.comparing((Movie movie) -> movie.getId()));
                 List<Movie> duplicates = movies.subList(1, movies.size());
                 movieRepository.deleteAll(duplicates);
                 System.out.println("Cleaned up " + duplicates.size() + " duplicate movies for TMDB ID: " + tmdbId);

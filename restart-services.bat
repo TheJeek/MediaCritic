@@ -4,12 +4,12 @@ docker-compose down
 
 echo Cleaning and rebuilding backend...
 cd movie-data-service
-call mvn clean package -DskipTests
+call mvn clean package &:: -DskipTests
 cd ..
 
 echo Cleaning and rebuilding tmdb backend...
 cd tmdb-integration-service
-call mvn clean package -DskipTests
+call mvn clean package &:: -DskipTests
 cd ..
 
 echo Ensuring database is running...

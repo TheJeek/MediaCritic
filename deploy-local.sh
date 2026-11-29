@@ -5,12 +5,12 @@ docker-compose down
 
 echo "Cleaning and rebuilding movie-data-service..."
 cd movie-data-service
-mvn clean package -DskipTests
+mvn clean package # -DskipTests
 cd ..
 
 echo "Cleaning and rebuilding tmdb-integration-service..."
 cd tmdb-integration-service
-mvn clean package -DskipTests
+mvn clean package # -DskipTests
 cd ..
 
 echo "Ensuring database is running..."

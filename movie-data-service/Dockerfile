@@ -13,7 +13,7 @@ WORKDIR /app
 COPY target/movie-data-service-0.1.jar /app/movie-data-service.jar
 
 # Expose the port the movie-data-service runs on
-EXPOSE 8080
+EXPOSE 8002
 
 # Run the Spring Boot application
 ENTRYPOINT ["java", "-jar", "/app/movie-data-service.jar"]

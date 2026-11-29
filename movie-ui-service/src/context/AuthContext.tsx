@@ -55,7 +55,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
 
   const validateToken = async (tokenToValidate: string) => {
     try {
-      // const response = await fetch("http://localhost:8080/api/auth/validate", {
       const response = await fetch(`${API_BASE_URL}/api/auth/validate`, {
         // Use API_BASE_URL
         method: "POST",
